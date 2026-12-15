@@ -368,13 +368,13 @@ export const botConfig = {
   // =========================
   // WELCOME / GOODBYE MESSAGES
   // =========================
-  welcome: ꒰ ͜͝ ༷𓏼 ̣̣̣♡ྀི   ꭐᧉlⲥ͠ᦅꭑׅᧉ ɫׅᦅ ძ𝗋ׅ͢εɑׄოׄყ͠ ☆ 𝘴ჩ𐑀ׄ⍵ꞎꪱ๋ოׅׄε !!  𓏼݄۠⏝݄‌
+  welcome: {
     // Welcome template posted when a user joins.
     // Placeholders: {user}, {server}, {memberCount}
     defaultWelcomeMessage:
       "Welcome {user} to {server}! We now have {memberCount} members!",
     // Goodbye template posted when a user leaves.
-  goodbye: ꒰ ͜͝ ༷𓏼 ̣̣̣♡ྀི   f⍺ׅ𐑾ׄꫀⴍׄꫀᥣׅᥣׅ   .   .   .   𓏼݄۠⏝݄‌
+    // Placeholders: {user}, {memberCount}
     defaultGoodbyeMessage:
       "{user} has left the server. We now have {memberCount} members.",
     // Channel ID for welcome messages.
