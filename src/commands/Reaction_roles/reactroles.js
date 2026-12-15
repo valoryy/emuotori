@@ -1,5 +1,5 @@
 import { getColor } from '../../config/bot.js';
-import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, RoleSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ButtonBuilder, ButtonStyle, MessageFlags, ComponentType, EmbedBuilder, LabelBuilder, CheckboxBuilder, TextDisplayBuilder } from 'discord.js';
+import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, RoleSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ButtonBuilder, ButtonStyle, MessageFlags, ComponentType, parseEmoji, EmbedBuilder, LabelBuilder, CheckboxBuilder, TextDisplayBuilder } from 'discord.js';
 import { createEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
 import { createError, TitanBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
@@ -22,7 +22,17 @@ function truncateText(value, maxLength) {
     return text.length > maxLength ? text.substring(0, maxLength) : text;
 }
 
-function buildRoleButtonRows(roles) {
+const DEFAULT_ROLE_EMOJI = '🎭';
+
+function normalizeEmoji(input) {
+    const text = String(input ?? '').trim();
+    if (!text) return null;
+    const parsed = parseEmoji(text);
+    if (!parsed || (!parsed.id && !/\p{Extended_Pictographic}/u.test(text))) return null;
+    return text;
+}
+
+function buildRoleButtonRows(roles, emojis = {}) {
     const rows = [];
     for (let i = 0; i < roles.length && i < 25; i += 5) {
         rows.push(new ActionRowBuilder().addComponents(
@@ -30,7 +40,7 @@ function buildRoleButtonRows(roles) {
                 new ButtonBuilder()
                     .setCustomId(`reaction_roles:${role.id}`)
                     .setLabel(truncateText(role.name, 80))
-                    .setEmoji('🎭')
+                    .setEmoji(emojis?.[role.id] || DEFAULT_ROLE_EMOJI)
                     .setStyle(ButtonStyle.Secondary)
             )
         ));
@@ -63,11 +73,6 @@ export default {
                         .setDescription('Description for the reaction role panel')
                         .setRequired(true)
                 )
-                .addAttachmentOption(option =>
-                    option.setName('image')
-                        .setDescription('Optional image to show on the panel')
-                        .setRequired(false)
-                )
                 .addRoleOption(option =>
                     option.setName('role1')
                         .setDescription('First role to add')
@@ -93,6 +98,36 @@ export default {
                         .setDescription('Fifth role to add')
                         .setRequired(false)
                 )
+                .addStringOption(option =>
+                    option.setName('emoji1')
+                        .setDescription('Emoji for the role1 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji2')
+                        .setDescription('Emoji for the role2 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji3')
+                        .setDescription('Emoji for the role3 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji4')
+                        .setDescription('Emoji for the role4 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji5')
+                        .setDescription('Emoji for the role5 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addAttachmentOption(option =>
+                    option.setName('image')
+                        .setDescription('Optional image to show on the panel')
+                        .setRequired(false)
+                )
         )
         .addSubcommand(subcommand =>
             subcommand
@@ -105,6 +140,27 @@ export default {
                         .setRequired(false)
                         .setAutocomplete(true)
                 )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('emoji')
+                .setDescription('Change the emoji on a role button')
+                .addStringOption(option =>
+                    option.setName('panel')
+                        .setDescription('The reaction role panel')
+                        .setRequired(true)
+                        .setAutocomplete(true)
+                )
+                .addRoleOption(option =>
+                    option.setName('role')
+                        .setDescription('The role whose button to change')
+                        .setRequired(true)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji')
+                        .setDescription('The new emoji (unicode or custom)')
+                        .setRequired(true)
+                )
         ),
 
     async execute(interaction) {
@@ -115,12 +171,14 @@ export default {
         } else if (subcommand === 'dashboard') {
             const selectedPanelId = interaction.options.getString('panel');
             await handleDashboard(interaction, selectedPanelId);
+        } else if (subcommand === 'emoji') {
+            await handleEmoji(interaction);
         }
     },
 
     async autocomplete(interaction) {
         if (interaction.commandName !== 'reactroles') return;
-        if (interaction.options.getSubcommand() !== 'dashboard') return;
+        if (!['dashboard', 'emoji'].includes(interaction.options.getSubcommand())) return;
 
         // Autocomplete must respond within 3s. Build choices from stored panel data and
         // cached channels/messages only — no network fetches — to avoid DiscordAPIError 10062.
@@ -287,16 +345,25 @@ async function handleSetup(interaction) {
         );
     }
 
-    const row = buildRoleButtonRows(roles);
+    const emojis = {};
+    for (let i = 0; i < 5; i++) {
+        const raw = interaction.options.getString(`emoji${i + 1}`);
+        const roleOpt = interaction.options.getRole(`role${i + 1}`);
+        if (!raw || !roleOpt) continue;
+        const emoji = normalizeEmoji(raw);
+        if (!emoji) {
+            throw createError('Invalid emoji', ErrorTypes.VALIDATION, `"${raw}" is not a valid emoji.`, { raw });
+        }
+        emojis[roleOpt.id] = emoji;
+    }
+
+    const row = buildRoleButtonRows(roles, emojis);
 
     const panelEmbed = new EmbedBuilder()
         .setTitle(title)
         .setDescription(description)
         .setColor(getColor('info'))
-        .addFields({
-            name: 'Available Roles',
-            value: roles.map(role => `• ${role}`).join('\n')
-        })
+
         .setFooter({ text: 'Click a button below to add or remove a role' });
 
     const sendPayload = { embeds: [panelEmbed], components: row };
@@ -316,7 +383,8 @@ async function handleSetup(interaction) {
             interaction.guildId,
             channel.id,
             message.id,
-            roleIds
+            roleIds,
+            emojis
         );
     } catch (saveError) {
         // The panel is already posted but its data failed to persist, so the dropdown
@@ -399,17 +467,9 @@ async function rebuildLivePanelMessage(guild, panelData) {
 
         const currentEmbed = msg.embeds[0];
         const updatedEmbed = EmbedBuilder.from(currentEmbed);
-        const fields = currentEmbed.fields.map(f => ({ name: f.name, value: f.value, inline: f.inline }));
-        const roleFieldIdx = fields.findIndex(f => f.name === 'Available Roles');
-        const newRoleValue = roleObjects.map(r => `• ${r}`).join('\n');
-        if (roleFieldIdx !== -1) {
-            fields[roleFieldIdx] = { name: 'Available Roles', value: newRoleValue, inline: false };
-        } else {
-            fields.push({ name: 'Available Roles', value: newRoleValue, inline: false });
-        }
-        updatedEmbed.setFields(fields);
+        updatedEmbed.setFields(currentEmbed.fields.filter(f => f.name !== 'Available Roles').map(f => ({ name: f.name, value: f.value, inline: f.inline })));
 
-        const selectRow = buildRoleButtonRows(roleObjects);
+        const selectRow = buildRoleButtonRows(roleObjects, panelData.emojis);
 
         await msg.edit({ embeds: [updatedEmbed], components: selectRow });
     } catch (error) {
@@ -543,19 +603,47 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
     const panelEmbed = new EmbedBuilder()
         .setTitle(title)
         .setDescription(description)
-        .setColor(getColor('info'))
-        .addFields({
-            name: 'Available Roles',
-            value: roleObjects.map(role => `• ${role}`).join('\n'),
-        });
+        .setColor(getColor('info'));
 
-    const row = buildRoleButtonRows(roleObjects);
+    const row = buildRoleButtonRows(roleObjects, panelData.emojis);
 
     if (fallbackEmbed?.image?.url) panelEmbed.setImage(fallbackEmbed.image.url);
 
     const sent = await channel.send({ embeds: [panelEmbed], components: row });
     await migrateReactionRoleMessageId(client, guildId, panelData, sent.id);
     return sent;
+}
+
+async function handleEmoji(interaction) {
+    const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+    if (!deferSuccess) return;
+
+    const client = interaction.client;
+    const guildId = interaction.guildId;
+    const messageId = interaction.options.getString('panel');
+    const role = interaction.options.getRole('role');
+    const emoji = normalizeEmoji(interaction.options.getString('emoji'));
+
+    if (!emoji) {
+        throw createError('Invalid emoji', ErrorTypes.VALIDATION, 'That is not a valid emoji. Use a normal emoji or a custom one like <:name:id>.');
+    }
+
+    const panels = await getAllReactionRoleMessages(client, guildId);
+    const panel = panels?.find(p => p.messageId === messageId);
+    if (!panel) {
+        throw createError('Panel not found', ErrorTypes.VALIDATION, 'I could not find that panel.');
+    }
+    if (!panel.roles.includes(role.id)) {
+        throw createError('Role not in panel', ErrorTypes.VALIDATION, `${role.name} is not on that panel.`);
+    }
+
+    panel.emojis = { ...(panel.emojis || {}), [role.id]: emoji };
+    await client.db.set(getReactionRoleKey(guildId, panel.messageId), panel);
+    await rebuildLivePanelMessage(interaction.guild, panel);
+
+    await InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Emoji Updated', `The **${role.name}** button now uses ${emoji}.`)],
+    });
 }
 
 async function handleDashboard(interaction, selectedPanelId) {
@@ -718,17 +806,7 @@ async function handleEditText(buttonInteraction, rootInteraction, panelData, gui
         const updatedEmbed = EmbedBuilder.from(discordMsg.embeds[0])
             .setTitle(newTitle)
             .setDescription(newDescription);
-        if (roleObjects.length > 0) {
-            const fields = discordMsg.embeds[0].fields?.map(f => ({ name: f.name, value: f.value, inline: f.inline })) || [];
-            const roleFieldIdx = fields.findIndex(f => f.name === 'Available Roles');
-            const newRoleValue = roleObjects.map(r => `• ${r}`).join('\n');
-            if (roleFieldIdx !== -1) {
-                fields[roleFieldIdx] = { name: 'Available Roles', value: newRoleValue, inline: false };
-            } else {
-                fields.push({ name: 'Available Roles', value: newRoleValue, inline: false });
-            }
-            updatedEmbed.setFields(fields);
-        }
+        updatedEmbed.setFields((discordMsg.embeds[0].fields || []).filter(f => f.name !== 'Available Roles').map(f => ({ name: f.name, value: f.value, inline: f.inline })));
         await discordMsg.edit({ embeds: [updatedEmbed] }).catch(() => {});
     }
 
