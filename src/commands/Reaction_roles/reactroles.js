@@ -22,6 +22,22 @@ function truncateText(value, maxLength) {
     return text.length > maxLength ? text.substring(0, maxLength) : text;
 }
 
+function buildRoleButtonRows(roles) {
+    const rows = [];
+    for (let i = 0; i < roles.length && i < 25; i += 5) {
+        rows.push(new ActionRowBuilder().addComponents(
+            roles.slice(i, i + 5).map(role =>
+                new ButtonBuilder()
+                    .setCustomId(`reaction_roles:${role.id}`)
+                    .setLabel(truncateText(role.name, 80))
+                    .setEmoji('🎭')
+                    .setStyle(ButtonStyle.Secondary)
+            )
+        ));
+    }
+    return rows;
+}
+
 export default {
     data: new SlashCommandBuilder()
         .setName('reactroles')
@@ -46,6 +62,11 @@ export default {
                     option.setName('description')
                         .setDescription('Description for the reaction role panel')
                         .setRequired(true)
+                )
+                .addAttachmentOption(option =>
+                    option.setName('image')
+                        .setDescription('Optional image to show on the panel')
+                        .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role1')
@@ -154,6 +175,16 @@ async function handleSetup(interaction) {
     const channel = interaction.options.getChannel('channel');
     const title = interaction.options.getString('title');
     const description = interaction.options.getString('description');
+    const image = interaction.options.getAttachment('image');
+
+    if (image && !image.contentType?.startsWith('image/')) {
+        throw createError(
+            'Non-image attachment',
+            ErrorTypes.VALIDATION,
+            'The attachment must be an image (png, jpg, gif, webp).',
+            { contentType: image.contentType }
+        );
+    }
 
     if (channel.type !== ChannelType.GuildText && channel.type !== ChannelType.GuildAnnouncement) {
         throw createError(
@@ -256,21 +287,7 @@ async function handleSetup(interaction) {
         );
     }
 
-    const row = new ActionRowBuilder().addComponents(
-        new StringSelectMenuBuilder()
-            .setCustomId('reaction_roles')
-            .setPlaceholder('Select your roles')
-            .setMinValues(0)
-            .setMaxValues(roles.length)
-            .addOptions(
-                roles.map(role => ({
-                    label: truncateText(role.name, SELECT_OPTION_LABEL_LIMIT),
-                    description: truncateText(`Add/remove the ${role.name} role`, SELECT_OPTION_DESCRIPTION_LIMIT),
-                    value: role.id,
-                    emoji: '🎭'
-                }))
-            )
-    );
+    const row = buildRoleButtonRows(roles);
 
     const panelEmbed = new EmbedBuilder()
         .setTitle(title)
@@ -280,12 +297,17 @@ async function handleSetup(interaction) {
             name: 'Available Roles',
             value: roles.map(role => `• ${role}`).join('\n')
         })
-        .setFooter({ text: 'Select roles from the dropdown menu below' });
+        .setFooter({ text: 'Click a button below to add or remove a role' });
 
-    const message = await channel.send({
-        embeds: [panelEmbed],
-        components: [row]
-    });
+    const sendPayload = { embeds: [panelEmbed], components: row };
+    if (image) {
+        // Re-upload so the image doesn't expire with the interaction's temporary URL.
+        const fileName = image.name || 'panel-image.png';
+        sendPayload.files = [{ attachment: image.url, name: fileName }];
+        panelEmbed.setImage(`attachment://${fileName}`);
+    }
+
+    const message = await channel.send(sendPayload);
 
     const roleIds = roles.map(role => role.id);
     try {
@@ -387,23 +409,9 @@ async function rebuildLivePanelMessage(guild, panelData) {
         }
         updatedEmbed.setFields(fields);
 
-        const selectRow = new ActionRowBuilder().addComponents(
-            new StringSelectMenuBuilder()
-                .setCustomId('reaction_roles')
-                .setPlaceholder('Select your roles')
-                .setMinValues(0)
-                .setMaxValues(roleObjects.length)
-                .addOptions(
-                    roleObjects.map(r => ({
-                        label: r.name.substring(0, 100),
-                        description: `Add/remove the ${r.name} role`.substring(0, 100),
-                        value: r.id,
-                        emoji: '🎭',
-                    })),
-                ),
-        );
+        const selectRow = buildRoleButtonRows(roleObjects);
 
-        await msg.edit({ embeds: [updatedEmbed], components: [selectRow] });
+        await msg.edit({ embeds: [updatedEmbed], components: selectRow });
     } catch (error) {
         logger.warn('Could not rebuild live reaction role panel:', error.message);
     }
@@ -530,7 +538,7 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
     }
 
     const title = fallbackEmbed?.title || 'Reaction Roles';
-    const description = fallbackEmbed?.description || 'Select your roles using the menu below.';
+    const description = fallbackEmbed?.description || 'Click a button below to add or remove a role.';
 
     const panelEmbed = new EmbedBuilder()
         .setTitle(title)
@@ -541,23 +549,11 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
             value: roleObjects.map(role => `• ${role}`).join('\n'),
         });
 
-    const row = new ActionRowBuilder().addComponents(
-        new StringSelectMenuBuilder()
-            .setCustomId('reaction_roles')
-            .setPlaceholder('Select your roles')
-            .setMinValues(0)
-            .setMaxValues(roleObjects.length)
-            .addOptions(
-                roleObjects.map(role => ({
-                    label: role.name.substring(0, 100),
-                    description: `Add/remove the ${role.name} role`.substring(0, 100),
-                    value: role.id,
-                    emoji: '🎭',
-                })),
-            ),
-    );
+    const row = buildRoleButtonRows(roleObjects);
 
-    const sent = await channel.send({ embeds: [panelEmbed], components: [row] });
+    if (fallbackEmbed?.image?.url) panelEmbed.setImage(fallbackEmbed.image.url);
+
+    const sent = await channel.send({ embeds: [panelEmbed], components: row });
     await migrateReactionRoleMessageId(client, guildId, panelData, sent.id);
     return sent;
 }
