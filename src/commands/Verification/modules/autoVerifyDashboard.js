@@ -89,13 +89,13 @@ function buildButtonRow(cfg, guildId, disabled = false) {
         new ButtonBuilder()
             .setCustomId(`autoverify_cfg_criteria_${guildId}`)
             .setLabel('Change Criteria')
-            .setStyle(ButtonStyle.Primary)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('🎯')
             .setDisabled(disabled),
         new ButtonBuilder()
             .setCustomId(`autoverify_cfg_toggle_${guildId}`)
             .setLabel('Auto-Verification')
-            .setStyle(autoVerifyOn ? ButtonStyle.Success : ButtonStyle.Danger)
+            .setStyle(autoVerifyOn ? ButtonStyle.Secondary : ButtonStyle.Secondary)
             .setEmoji('🤖')
             .setDisabled(disabled),
     );

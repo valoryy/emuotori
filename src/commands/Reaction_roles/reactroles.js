@@ -455,7 +455,7 @@ function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild
             new ButtonBuilder()
                 .setCustomId(`rr_repost_${guildId}`)
                 .setLabel('Repost Panel')
-                .setStyle(ButtonStyle.Primary)
+                .setStyle(ButtonStyle.Secondary)
                 .setEmoji('📌'),
         );
     }
@@ -464,12 +464,12 @@ function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild
         new ButtonBuilder()
             .setCustomId(`rr_edit_text_${guildId}`)
             .setLabel('Edit Panel Text')
-            .setStyle(ButtonStyle.Primary)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('✏️'),
         new ButtonBuilder()
             .setCustomId(`rr_delete_${guildId}`)
             .setLabel('Delete Panel')
-            .setStyle(ButtonStyle.Danger)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('🗑️'),
     );
 

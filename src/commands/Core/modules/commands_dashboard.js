@@ -234,17 +234,17 @@ export function buildCategoryComponents(guildId, category) {
         .setCustomId(customId(DASHBOARD_TOGGLE_CATEGORY, guildId, category.key))
         .setLabel(category.categoryDisabled ? 'Enable Category' : 'Disable Category')
         .setEmoji(category.categoryDisabled ? '🟢' : '🔴')
-        .setStyle(category.categoryDisabled ? ButtonStyle.Success : ButtonStyle.Danger),
+        .setStyle(category.categoryDisabled ? ButtonStyle.Secondary : ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_ENABLE_ALL, guildId, category.key))
         .setLabel('Enable All')
         .setEmoji('✅')
-        .setStyle(ButtonStyle.Success),
+        .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_DISABLE_ALL, guildId, category.key))
         .setLabel('Disable All')
         .setEmoji('⛔')
-        .setStyle(ButtonStyle.Danger),
+        .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_RESET_COMMANDS, guildId, category.key))
         .setLabel('Clear Overrides')

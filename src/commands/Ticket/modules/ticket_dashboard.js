@@ -41,7 +41,7 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
             new ButtonBuilder()
                 .setCustomId(`ticket_cfg_repost_${guildId}`)
                 .setLabel('Repost Panel')
-                .setStyle(ButtonStyle.Primary)
+                .setStyle(ButtonStyle.Secondary)
                 .setEmoji('📌')
                 .setDisabled(disabled),
         );
@@ -51,7 +51,7 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_dm_toggle_${guildId}`)
             .setLabel('DM on Close')
-            .setStyle(dmEnabled ? ButtonStyle.Success : ButtonStyle.Danger)
+            .setStyle(dmEnabled ? ButtonStyle.Secondary : ButtonStyle.Secondary)
             .setEmoji(dmEnabled ? '📬' : '📭')
             .setDisabled(disabled),
         new ButtonBuilder()
@@ -63,7 +63,7 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_delete_${guildId}`)
             .setLabel('Delete System')
-            .setStyle(ButtonStyle.Danger)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('🗑️')
             .setDisabled(disabled),
     );
@@ -91,7 +91,7 @@ function buildPanelButtonRow(config) {
         new ButtonBuilder()
             .setCustomId('create_ticket')
             .setLabel(config.ticketButtonLabel || 'Create Ticket')
-            .setStyle(ButtonStyle.Primary)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('📩'),
     );
 }

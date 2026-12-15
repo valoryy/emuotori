@@ -7,7 +7,7 @@ import { removeVerification, verifyUser } from '../../services/verificationServi
 import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { getWelcomeConfig } from '../../utils/database.js';
-import verificationDashboard, { buildVerifyEmbed } from './modules/verification_dashboard.js';
+import verificationDashboard, { buildVerifyEmbed, buildVerifyButton } from './modules/verification_dashboard.js';
 
 export default {
     data: new SlashCommandBuilder()
@@ -89,14 +89,7 @@ export default {
                 case "test": {
                     const gConfig = await getGuildConfig(client, guild.id);
                     const vcfg = gConfig?.verification || {};
-                    const previewButton = new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setCustomId("verify_preview_disabled")
-                            .setLabel(vcfg.buttonText || botConfig.verification.defaultButtonText)
-                            .setStyle(ButtonStyle.Success)
-                            .setEmoji("✅")
-                            .setDisabled(true)
-                    );
+                    const previewButton = buildVerifyButton(vcfg, guild, { customId: "verify_preview_disabled", disabled: true });
                     return await interaction.reply({
                         content: "**Verification panel preview** (only you can see this; the button is disabled).",
                         embeds: [buildVerifyEmbed(vcfg, guild)],
@@ -214,7 +207,7 @@ async function handleSetup(interaction, guild, client) {
         new ButtonBuilder()
             .setCustomId("verify_user")
             .setLabel(buttonText)
-            .setStyle(ButtonStyle.Success)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji("✅")
     );
 
