@@ -93,8 +93,8 @@ export const botConfig = {
   embeds: {
     colors: {
       // Main brand colors.
-      primary: "#336699",
-      secondary: "#2F3136",
+      primary: "#FF66BB",
+      secondary: "#FFB5DC",
 
       // Standard status colors for success/error/warning/info messages.
       success: "#57F287",
@@ -117,18 +117,18 @@ export const botConfig = {
 
       // Feature-specific colors.
       giveaway: {
-        active: "#57F287",
-        ended: "#ED4245",
+        active: "#FF66BB",
+        ended: "#FF66BB",
       },
       ticket: {
-        open: "#57F287",
-        claimed: "#FAA61A",
-        closed: "#ED4245",
-        pending: "#99AAB5",
+        open: "#FF66BB",
+        claimed: "#FF66BB",
+        closed: "#FF66BB",
+        pending: "#FF66BB",
       },
-      economy: "#F1C40F",
-      birthday: "#E91E63",
-      moderation: "#9B59B6",
+      economy: "#FF66BB",
+      birthday: "#FF66BB",
+      moderation: "#FF66BB",
 
       // Ticket priority color mapping.
       priority: {
@@ -141,7 +141,7 @@ export const botConfig = {
     },
     footer: {
       // Default footer text used in bot embeds.
-      text: "Titan Bot",
+      text: "emu otori",
       // Footer icon URL (null = no icon).
       icon: null,
     },
