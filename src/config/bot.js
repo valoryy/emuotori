@@ -305,7 +305,7 @@ export const botConfig = {
     defaultMessage: "Click the button below to verify yourself and gain access to the server!",
 
     // Text on the verification button.
-    defaultButtonText: "Verify",
+    defaultButtonText: "verify",
 
     // Automatic verification behavior.
     autoVerify: {
@@ -434,13 +434,13 @@ export const botConfig = {
   // GENERIC BOT MESSAGES
   // =========================
   messages: {
-    noPermission: "You do not have permission to use this command.",
-    cooldownActive: "Please wait {time} before using this command again.",
-    errorOccurred: "An error occurred while executing this command.",
+    noPermission: "uh oh, it seems like you do not have permission to use this command!",
+    cooldownActive: "slow down!! please wait {time} before using this command again.",
+    errorOccurred: "something wrong has happened! nuu...",
     missingPermissions:
-      "I am missing required permissions to perform this action.",
-    commandDisabled: "This command has been disabled.",
-    maintenanceMode: "The bot is currently in maintenance mode.",
+      "oopsies! i am missing permissions to do this command...",
+    commandDisabled: "byebye command!",
+    maintenanceMode: "re! rebooting! i am currently under maintenance!",
   },
 
   // =========================
