@@ -46,6 +46,8 @@ export function formatWelcomeMessage(message, data) {
         '{username}': user?.username || 'Unknown',
         '{user.discriminator}': user?.discriminator || '0000',
         '{user.id}': user?.id || 'unknown',
+        '{user.avatar}': user?.displayAvatarURL?.({ extension: 'png', size: 512 }) || '',
+        '{server.icon}': guild?.iconURL?.({ extension: 'png', size: 512 }) || '',
         '{server}': guild?.name || 'Server',
         '{server.name}': guild?.name || 'Server',
         '{guild.name}': guild?.name || 'Server',
@@ -70,4 +72,16 @@ export function getDefaultWelcomeMessage() {
 
 export function getDefaultGoodbyeMessage() {
     return DEFAULT_TEMPLATES.goodbye;
+}
+
+// Resolves an embed thumbnail/image setting to a usable http(s) URL.
+// Accepts a URL or a token like {user.avatar} / {server.icon}. Returns null if unset or invalid.
+export function resolveEmbedUrl(value, data) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    const url = formatWelcomeMessage(value.trim(), data);
+    try {
+        return ['http:', 'https:'].includes(new URL(url).protocol) ? url : null;
+    } catch {
+        return null;
+    }
 }
