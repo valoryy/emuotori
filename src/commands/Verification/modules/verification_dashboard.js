@@ -29,6 +29,35 @@ import {
 } from '../../../utils/panelStatus.js';
 import { startDashboardSession } from '../../../utils/dashboardSession.js';
 
+// Resolves the button emoji setting: unset keeps the default, blank means none, otherwise a
+// unicode emoji, <:name:id>, or a :name: shortcode for an emoji the bot can see.
+export function resolveButtonEmoji(setting, guild) {
+    if (setting === undefined || setting === null) return '✅';
+    const text = resolveCustomEmojis(String(setting).trim(), guild);
+    // Only a custom emoji or a real unicode emoji is accepted; anything else would make Discord
+    // reject the whole panel message.
+    const custom = /^<a?:\w{2,32}:\d{17,20}>$/.test(text);
+    const unicode = /^(\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3)/u.test(text);
+    return custom || unicode ? text : null;
+}
+
+export function buildVerifyButton(cfg, guild, { customId = 'verify_user', disabled = false } = {}) {
+    const button = new ButtonBuilder()
+        .setCustomId(customId)
+        .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(disabled);
+    const emoji = resolveButtonEmoji(cfg.buttonEmoji, guild);
+    if (emoji) {
+        try {
+            button.setEmoji(emoji);
+        } catch (error) {
+            logger.warn('Invalid verification button emoji, posting without it:', error.message);
+        }
+    }
+    return new ActionRowBuilder().addComponents(button);
+}
+
 export function buildVerifyEmbed(cfg, guild) {
     const data = { guild };
     const embed = new EmbedBuilder()
@@ -57,13 +86,7 @@ async function updateLivePanel(guild, cfg) {
 
         const verifyEmbed = buildVerifyEmbed(cfg, guild);
 
-        const verifyButton = new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-                .setCustomId('verify_user')
-                .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
-                .setStyle(ButtonStyle.Secondary)
-                .setEmoji('✅'),
-        );
+        const verifyButton = buildVerifyButton(cfg, guild);
 
         await msg.edit({ embeds: [verifyEmbed], components: [verifyButton] });
     } catch (error) {
@@ -129,8 +152,8 @@ function buildSelectMenu(guildId) {
                 .setValue('message')
                 .setEmoji('💬'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Button Text')
-                .setDescription('Change the label on the verify button')
+                .setLabel('Edit Button (text and emoji)')
+                .setDescription('Change the label and emoji on the verify button')
                 .setValue('button_text')
                 .setEmoji('🔘'),
         );
@@ -178,13 +201,7 @@ async function repostVerificationPanel(guild, cfg) {
 
     const verifyEmbed = buildVerifyEmbed(cfg, guild);
 
-    const verifyButton = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-            .setCustomId('verify_user')
-            .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
-            .setStyle(ButtonStyle.Secondary)
-            .setEmoji('✅'),
-    );
+    const verifyButton = buildVerifyButton(cfg, guild);
 
     return channel.send({ embeds: [verifyEmbed], components: [verifyButton] });
 }
@@ -474,13 +491,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
             try {
                 const verifyEmbed = buildVerifyEmbed(cfg, rootInteraction.guild);
 
-                const verifyButton = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId('verify_user')
-                        .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
-                        .setStyle(ButtonStyle.Secondary)
-                        .setEmoji('✅'),
-                );
+                const verifyButton = buildVerifyButton(cfg, rootInteraction.guild);
 
                 const newMsg = await newChannel.send({ embeds: [verifyEmbed], components: [verifyButton] });
                 cfg.messageId = newMsg.id;
@@ -640,7 +651,7 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
     try {
         const modal = new ModalBuilder()
             .setCustomId('verif_cfg_button_text')
-            .setTitle('Edit Button Text')
+            .setTitle('Edit Verify Button')
             .addComponents(
                 new ActionRowBuilder().addComponents(
                     new TextInputBuilder()
@@ -651,6 +662,16 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
                         .setMaxLength(80)
                         .setMinLength(1)
                         .setRequired(true),
+                ),
+                new ActionRowBuilder().addComponents(
+                    new TextInputBuilder()
+                        .setCustomId('button_emoji_input')
+                        .setLabel('Button emoji')
+                        .setStyle(TextInputStyle.Short)
+                        .setPlaceholder('✅, :name: or <:name:id>. Leave blank for no emoji')
+                        .setValue(cfg.buttonEmoji ?? '✅')
+                        .setMaxLength(100)
+                        .setRequired(false),
                 ),
             );
 
@@ -667,6 +688,7 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
         if (!submitted) return;
 
         cfg.buttonText = submitted.fields.getTextInputValue('button_text_input').trim();
+        cfg.buttonEmoji = submitted.fields.getTextInputValue('button_emoji_input').trim();
 
         const latestConfig = await getGuildConfig(client, guildId);
         latestConfig.verification = cfg;
