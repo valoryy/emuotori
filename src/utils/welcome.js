@@ -1,5 +1,7 @@
 // welcome.js
 
+import { EmbedBuilder } from 'discord.js';
+import { getColor } from '../config/bot.js';
 import { logger } from './logger.js';
 
 const DEFAULT_TEMPLATES = {
@@ -20,6 +22,21 @@ export function truncateForEmbedField(value, maxLength = 1024) {
         return '—';
     }
     return text.length <= maxLength ? text : `${text.slice(0, maxLength - 1)}…`;
+}
+
+// Turns :name: shortcodes into custom emojis the bot can see (this server first, then any server
+// the bot is in). Full <:name:id> emojis and unknown shortcodes are left untouched.
+export function resolveCustomEmojis(text, guild) {
+    if (typeof text !== 'string' || !text.includes(':')) return text;
+    const pools = [guild?.emojis?.cache, guild?.client?.emojis?.cache].filter(Boolean);
+    if (pools.length === 0) return text;
+    return text.replace(/(?<!<a?):([A-Za-z0-9_]{2,32}):(?!\d)/g, (match, name) => {
+        for (const pool of pools) {
+            const emoji = pool.find(e => e.name === name && e.available !== false);
+            if (emoji) return emoji.toString();
+        }
+        return match;
+    });
 }
 
 export function formatWelcomeMessage(message, data) {
@@ -63,7 +80,7 @@ export function formatWelcomeMessage(message, data) {
         result = replaceAll(result, token, String(value));
     }
 
-    return result;
+    return resolveCustomEmojis(result, guild);
 }
 
 export function getDefaultWelcomeMessage() {
@@ -84,4 +101,45 @@ export function resolveEmbedUrl(value, data) {
     } catch {
         return null;
     }
+}
+
+
+// Builds the welcome or goodbye embed from a saved config. Used by the join/leave events and by
+// /greet test, so the test shows exactly what members get.
+export function buildGreetEmbed(kind, cfg, data) {
+    const isWelcome = kind === 'welcome';
+    const { user, guild } = data;
+    const embedCfg = (isWelcome ? cfg.welcomeEmbed : cfg.leaveEmbed) || {};
+
+    const message = formatWelcomeMessage(
+        isWelcome
+            ? cfg.welcomeMessage || embedCfg.description || 'Welcome {user} to {server}!'
+            : cfg.leaveMessage || embedCfg.description || '{user} has left the server.',
+        data
+    );
+    const title = formatWelcomeMessage(embedCfg.title ?? (isWelcome ? '🎉 Welcome!' : '👋 Goodbye'), data);
+    const footer = embedCfg.footer
+        ? formatWelcomeMessage(embedCfg.footer, data)
+        : (isWelcome ? `Welcome to ${guild.name}!` : `Goodbye from ${guild.name}!`);
+
+    const embed = new EmbedBuilder()
+        .setColor(embedCfg.color || getColor(isWelcome ? 'success' : 'error'))
+        .setDescription(message)
+        .setTimestamp()
+        .setFooter({ text: footer });
+    if (title) embed.setTitle(title);
+
+    const thumb = embedCfg.thumbnail;
+    const thumbnailUrl = typeof thumb === 'string' && thumb.trim()
+        ? resolveEmbedUrl(thumb, data)
+        : (thumb === false ? null : user.displayAvatarURL());
+    if (thumbnailUrl) embed.setThumbnail(thumbnailUrl);
+
+    const rawImage = isWelcome
+        ? cfg.welcomeImage || embedCfg.image?.url
+        : (typeof embedCfg.image === 'string' ? embedCfg.image : embedCfg.image?.url);
+    const imageUrl = resolveEmbedUrl(rawImage, data);
+    if (imageUrl) embed.setImage(imageUrl);
+
+    return { embed, message };
 }

@@ -21,7 +21,7 @@ import { logger } from '../../../utils/logger.js';
 import { TitanBotError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
 import { getGuildConfig, setGuildConfig } from '../../../services/config/guildConfig.js';
 import { getWelcomeConfig } from '../../../utils/database.js';
-import { resolveEmbedUrl } from '../../../utils/welcome.js';
+import { resolveEmbedUrl, resolveCustomEmojis } from '../../../utils/welcome.js';
 import { botHasPermission } from '../../../utils/permissionGuard.js';
 import {
     getVerificationPanelStatus,
@@ -29,10 +29,10 @@ import {
 } from '../../../utils/panelStatus.js';
 import { startDashboardSession } from '../../../utils/dashboardSession.js';
 
-function buildVerifyEmbed(cfg, guild) {
+export function buildVerifyEmbed(cfg, guild) {
     const data = { guild };
     const embed = new EmbedBuilder()
-        .setDescription(cfg.message || botConfig.verification.defaultMessage)
+        .setDescription(resolveCustomEmojis(cfg.message || botConfig.verification.defaultMessage, guild))
         .setColor(getColor('success'));
 
     const title = cfg.embedTitle ?? 'Server Verification';
