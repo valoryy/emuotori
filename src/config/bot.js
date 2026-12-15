@@ -94,7 +94,7 @@ export const botConfig = {
     colors: {
       // Main brand colors.
       primary: "#FF66BB",
-      secondary: "#FFB5DC",
+      secondary: "#FF66BB",
 
       // Standard status colors for success/error/warning/info messages.
       success: "#D6FFD6",
@@ -103,17 +103,17 @@ export const botConfig = {
       info: "#ABD8F7",
 
       // Neutral utility colors.
-      light: "#FFFFFF",
-      dark: "#202225",
-      gray: "#99AAB5",
+      light: "#FAEBF1",
+      dark: "#D6A9C3",
+      gray: "#E3D3DC",
 
       // Discord-style palette shortcuts.
-      blurple: "#5865F2",
-      green: "#D6FFD6",
-      yellow: "#FEE75C",
-      fuchsia: "#EB459E",
-      red: "#ED4245",
-      black: "#000000",
+      blurple: "#FF66BB",
+      green: "#FF66BB",
+      yellow: "#FF66BB",
+      fuchsia: "#FF66BB",
+      red: "#FF66BB",
+      black: "#FF66BB",
 
       // Feature-specific colors.
       giveaway: {
