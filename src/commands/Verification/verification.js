@@ -7,7 +7,7 @@ import { removeVerification, verifyUser } from '../../services/verificationServi
 import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { getWelcomeConfig } from '../../utils/database.js';
-import verificationDashboard from './modules/verification_dashboard.js';
+import verificationDashboard, { buildVerifyEmbed } from './modules/verification_dashboard.js';
 
 export default {
     data: new SlashCommandBuilder()
@@ -60,6 +60,11 @@ export default {
             subcommand
                 .setName("dashboard")
                 .setDescription("Open the verification system configuration dashboard")
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName("test")
+                .setDescription("Preview the verification panel (only you can see it)")
         ),
 
     async execute(interaction, config, client) {
@@ -81,6 +86,24 @@ export default {
                     return await handleSetup(interaction, guild, client);
                 case "remove":
                     return await handleRemove(interaction, guild, client);
+                case "test": {
+                    const gConfig = await getGuildConfig(client, guild.id);
+                    const vcfg = gConfig?.verification || {};
+                    const previewButton = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder()
+                            .setCustomId("verify_preview_disabled")
+                            .setLabel(vcfg.buttonText || botConfig.verification.defaultButtonText)
+                            .setStyle(ButtonStyle.Success)
+                            .setEmoji("✅")
+                            .setDisabled(true)
+                    );
+                    return await interaction.reply({
+                        content: "**Verification panel preview** (only you can see this; the button is disabled).",
+                        embeds: [buildVerifyEmbed(vcfg, guild)],
+                        components: [previewButton],
+                        flags: MessageFlags.Ephemeral
+                    });
+                }
                 case "dashboard":
                     return await verificationDashboard.execute(interaction, config, client);
                 default:

@@ -1,7 +1,7 @@
 import { Events, EmbedBuilder, PermissionFlagsBits } from 'discord.js';
 import { getColor, botConfig } from '../config/bot.js';
 import { getWelcomeConfig, getUserApplications, deleteApplication } from '../utils/database.js';
-import { formatWelcomeMessage, resolveEmbedUrl } from '../utils/welcome.js';
+import { buildGreetEmbed } from '../utils/welcome.js';
 import { logEvent, EVENT_TYPES } from '../services/loggingService.js';
 import { getServerCounters, updateCounter } from '../services/serverstatsService.js';
 import { getGuildBirthdays, deleteBirthday } from '../utils/database.js';
@@ -30,18 +30,7 @@ export default {
                 }
 
                 const formatData = { user, guild, member };
-                const goodbyeMessage = formatWelcomeMessage(
-                    welcomeConfig.leaveMessage || welcomeConfig.leaveEmbed?.description || botConfig.welcome?.defaultGoodbyeMessage || '{user} has left the server.',
-                    formatData
-                );
-
-                const embedTitle = formatWelcomeMessage(
-                    welcomeConfig.leaveEmbed?.title ?? '👋 Goodbye',
-                    formatData
-                );
-                const embedFooter = welcomeConfig.leaveEmbed?.footer
-                    ? formatWelcomeMessage(welcomeConfig.leaveEmbed.footer, formatData)
-                    : `Goodbye from ${guild.name}!`;
+                const { embed, message: goodbyeMessage } = buildGreetEmbed('goodbye', welcomeConfig, formatData);
 
                 const canEmbed = permissions.has(PermissionFlagsBits.EmbedLinks);
 
@@ -51,27 +40,6 @@ export default {
                         allowedMentions: welcomeConfig?.goodbyePing ? { users: [user.id] } : { parse: [] }
                     });
                 } else {
-                    const embed = new EmbedBuilder()
-                        .setDescription(goodbyeMessage)
-                        .setColor(welcomeConfig.leaveEmbed?.color || getColor('error'))
-                        .setTimestamp()
-                        .setFooter({ text: embedFooter });
-
-                    if (embedTitle) embed.setTitle(embedTitle);
-
-                    const thumbSetting = welcomeConfig.leaveEmbed?.thumbnail;
-                    const thumbnailUrl = typeof thumbSetting === 'string' && thumbSetting.trim()
-                        ? resolveEmbedUrl(thumbSetting, formatData)
-                        : (thumbSetting === false ? null : user.displayAvatarURL());
-                    if (thumbnailUrl) embed.setThumbnail(thumbnailUrl);
-
-                    const leaveImage = welcomeConfig.leaveEmbed?.image;
-                    const imageUrl = resolveEmbedUrl(
-                        typeof leaveImage === 'string' ? leaveImage : leaveImage?.url,
-                        formatData
-                    );
-                    if (imageUrl) embed.setImage(imageUrl);
-
                     await channel.send({
                         content: welcomeConfig?.goodbyePing ? `<@${user.id}>` : undefined,
                         allowedMentions: welcomeConfig?.goodbyePing ? { users: [user.id] } : { parse: [] },
