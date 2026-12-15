@@ -68,9 +68,9 @@ export const botConfig = {
 
     // Embed colors by application status.
     statusColors: {
-      pending: "#FFF2D1",
-      approved: "#D6FFD6",
-      denied: "#FA9696",
+      pending: "#FF66BB",
+      approved: "#FF66BB",
+      denied: "#FF66BB",
     },
 
     // How long users must wait before submitting another application (hours).
@@ -97,10 +97,10 @@ export const botConfig = {
       secondary: "#FF66BB",
 
       // Standard status colors for success/error/warning/info messages.
-      success: "#D6FFD6",
-      error: "#FFF2D1",
-      warning: "#FA9696",
-      info: "#ABD8F7",
+      success: "#FF66BB",
+      error: "#FF66BB",
+      warning: "#FF66BB",
+      info: "#FF66BB",
 
       // Neutral utility colors.
       light: "#FAEBF1",
