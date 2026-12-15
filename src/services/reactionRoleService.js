@@ -123,7 +123,7 @@ export async function getReactionRoleMessage(client, guildId, messageId) {
     }
 }
 
-export async function createReactionRoleMessage(client, guildId, channelId, messageId, roleIds) {
+export async function createReactionRoleMessage(client, guildId, channelId, messageId, roleIds, emojis = {}) {
     try {
         validateGuildId(guildId);
         validateMessageId(messageId);
@@ -165,6 +165,7 @@ export async function createReactionRoleMessage(client, guildId, channelId, mess
             channelId,
             messageId,
             roles: roleIds,
+            emojis,
             createdAt: new Date().toISOString()
         };
         
