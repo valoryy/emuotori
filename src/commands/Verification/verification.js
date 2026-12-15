@@ -93,7 +93,7 @@ export default {
                         new ButtonBuilder()
                             .setCustomId("verify_preview_disabled")
                             .setLabel(vcfg.buttonText || botConfig.verification.defaultButtonText)
-                            .setStyle(ButtonStyle.Success)
+                            .setStyle(ButtonStyle.Secondary)
                             .setEmoji("✅")
                             .setDisabled(true)
                     );
@@ -214,7 +214,7 @@ async function handleSetup(interaction, guild, client) {
         new ButtonBuilder()
             .setCustomId("verify_user")
             .setLabel(buttonText)
-            .setStyle(ButtonStyle.Success)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji("✅")
     );
 

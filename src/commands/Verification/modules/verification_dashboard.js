@@ -61,7 +61,7 @@ async function updateLivePanel(guild, cfg) {
             new ButtonBuilder()
                 .setCustomId('verify_user')
                 .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
-                .setStyle(ButtonStyle.Success)
+                .setStyle(ButtonStyle.Secondary)
                 .setEmoji('✅'),
         );
 
@@ -148,7 +148,7 @@ function buildButtonRow(cfg, guildId, disabled = false, panelStatus = null) {
             new ButtonBuilder()
                 .setCustomId(`verif_cfg_repost_${guildId}`)
                 .setLabel('Repost Panel')
-                .setStyle(ButtonStyle.Primary)
+                .setStyle(ButtonStyle.Secondary)
                 .setEmoji('📌')
                 .setDisabled(disabled),
         );
@@ -158,7 +158,7 @@ function buildButtonRow(cfg, guildId, disabled = false, panelStatus = null) {
         new ButtonBuilder()
             .setCustomId(`verif_cfg_toggle_${guildId}`)
             .setLabel('Verification')
-            .setStyle(systemOn ? ButtonStyle.Success : ButtonStyle.Danger)
+            .setStyle(systemOn ? ButtonStyle.Secondary : ButtonStyle.Secondary)
             .setEmoji('🔒')
             .setDisabled(disabled),
     );
@@ -182,7 +182,7 @@ async function repostVerificationPanel(guild, cfg) {
         new ButtonBuilder()
             .setCustomId('verify_user')
             .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
-            .setStyle(ButtonStyle.Success)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('✅'),
     );
 
@@ -478,7 +478,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
                     new ButtonBuilder()
                         .setCustomId('verify_user')
                         .setLabel(cfg.buttonText || botConfig.verification.defaultButtonText)
-                        .setStyle(ButtonStyle.Success)
+                        .setStyle(ButtonStyle.Secondary)
                         .setEmoji('✅'),
                 );
 

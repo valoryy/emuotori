@@ -132,7 +132,7 @@ function buildMainMenu(state) {
         new ButtonBuilder()
             .setCustomId('eb_main_edit_content')
             .setLabel('Edit Content')
-            .setStyle(ButtonStyle.Primary)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('✏️'),
         new ButtonBuilder()
             .setCustomId('eb_main_set_color')
@@ -147,7 +147,7 @@ function buildMainMenu(state) {
         new ButtonBuilder()
             .setCustomId('eb_main_post_embed')
             .setLabel('Post Embed')
-            .setStyle(ButtonStyle.Success)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('📤'),
     );
 
@@ -155,7 +155,7 @@ function buildMainMenu(state) {
         new ButtonBuilder()
             .setCustomId('eb_main_add_field')
             .setLabel(`Add Field (${state.fields.length}/${MAX_FIELDS})`)
-            .setStyle(ButtonStyle.Primary)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('➕'),
         new ButtonBuilder()
             .setCustomId('eb_main_edit_field')
@@ -166,7 +166,7 @@ function buildMainMenu(state) {
         new ButtonBuilder()
             .setCustomId('eb_main_remove_field')
             .setLabel('Remove Field')
-            .setStyle(ButtonStyle.Danger)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('➖')
             .setDisabled(state.fields.length === 0),
         new ButtonBuilder()
@@ -191,7 +191,7 @@ function buildMainMenu(state) {
         new ButtonBuilder()
             .setCustomId('eb_main_reset_all')
             .setLabel('Reset Everything')
-            .setStyle(ButtonStyle.Danger)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('🗑️'),
     );
 
@@ -870,14 +870,14 @@ async function handleReorderFields(selectInteraction, rootInteraction, state) {
         const upBtn = new ButtonBuilder()
             .setCustomId('eb_reorder_up')
             .setLabel('Move Up')
-            .setStyle(ButtonStyle.Primary)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('⬆️')
             .setDisabled(sourceIdx === 0);
 
         const downBtn = new ButtonBuilder()
             .setCustomId('eb_reorder_down')
             .setLabel('Move Down')
-            .setStyle(ButtonStyle.Primary)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('⬇️')
             .setDisabled(sourceIdx === state.fields.length - 1);
 

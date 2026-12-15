@@ -277,15 +277,15 @@ export default {
                                         new ButtonBuilder()
                                             .setCustomId(`shared_todo_add_${listId}`)
                                             .setLabel('Add Task')
-                                            .setStyle(ButtonStyle.Primary),
+                                            .setStyle(ButtonStyle.Secondary),
                                         new ButtonBuilder()
                                             .setCustomId(`shared_todo_complete_${listId}`)
                                             .setLabel('Complete Task')
-                                            .setStyle(ButtonStyle.Success),
+                                            .setStyle(ButtonStyle.Secondary),
                                         new ButtonBuilder()
                                             .setCustomId(`shared_todo_remove_${listId}`)
                                             .setLabel('Remove Task')
-                                            .setStyle(ButtonStyle.Danger)
+                                            .setStyle(ButtonStyle.Secondary)
                                     )
                                 ]
                             });
@@ -321,15 +321,15 @@ export default {
                                 new ButtonBuilder()
                                     .setCustomId(`shared_todo_add_${listId}`)
                                     .setLabel('Add Task')
-                                    .setStyle(ButtonStyle.Primary),
+                                    .setStyle(ButtonStyle.Secondary),
                                 new ButtonBuilder()
                                     .setCustomId(`shared_todo_complete_${listId}`)
                                     .setLabel('Complete Task')
-                                    .setStyle(ButtonStyle.Success),
+                                    .setStyle(ButtonStyle.Secondary),
                                 new ButtonBuilder()
                                     .setCustomId(`shared_todo_remove_${listId}`)
                                     .setLabel('Remove Task')
-                                    .setStyle(ButtonStyle.Danger)
+                                    .setStyle(ButtonStyle.Secondary)
                             )
                         ]
                     });

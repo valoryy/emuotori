@@ -171,7 +171,7 @@ function buildButtonRow(config, guildId) {
             .setCustomId(`${WIZARD_BUTTON_ID}:${guildId}`)
             .setLabel(config.setupWizardCompleted ? 'Re-run Setup Wizard' : 'Start Setup Wizard')
             .setEmoji('📝')
-            .setStyle(config.setupWizardCompleted ? ButtonStyle.Secondary : ButtonStyle.Success),
+            .setStyle(config.setupWizardCompleted ? ButtonStyle.Secondary : ButtonStyle.Secondary),
     );
 }
 

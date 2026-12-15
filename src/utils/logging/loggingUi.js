@@ -78,7 +78,7 @@ function createCategoryToggleButtons(enabledEvents = {}, loggingEnabled = false)
     return new ButtonBuilder()
       .setCustomId(`log_dash_toggle:${category}.*`)
       .setLabel(`${emoji} ${label}`)
-      .setStyle(isEnabled ? ButtonStyle.Success : ButtonStyle.Danger);
+      .setStyle(isEnabled ? ButtonStyle.Secondary : ButtonStyle.Secondary);
   });
 
   const rows = [];
@@ -140,11 +140,11 @@ export function createLoggingMainActionRow(loggingEnabled = false) {
     new ButtonBuilder()
       .setCustomId('log_dash_toggle:audit_enabled')
       .setLabel('Audit Logging')
-      .setStyle(loggingEnabled ? ButtonStyle.Success : ButtonStyle.Danger),
+      .setStyle(loggingEnabled ? ButtonStyle.Secondary : ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId('log_dash_refresh')
       .setLabel('Refresh')
-      .setStyle(ButtonStyle.Primary),
+      .setStyle(ButtonStyle.Secondary),
   );
 }
 
@@ -167,7 +167,7 @@ export function createLoggingCategoryViewComponents(enabledEvents, loggingEnable
     new ButtonBuilder()
       .setCustomId('log_dash_refresh')
       .setLabel('Refresh')
-      .setStyle(ButtonStyle.Primary),
+      .setStyle(ButtonStyle.Secondary),
   );
 
   return [...categoryRows, actionRow];
@@ -180,15 +180,15 @@ export function createLoggingFilterComponents() {
       new ButtonBuilder()
         .setCustomId('log_dash_add_filter:user')
         .setLabel('Add User Filter')
-        .setStyle(ButtonStyle.Primary),
+        .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId('log_dash_add_filter:channel')
         .setLabel('Add Channel Filter')
-        .setStyle(ButtonStyle.Primary),
+        .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId('log_dash_remove_filter')
         .setLabel('Remove Filter')
-        .setStyle(ButtonStyle.Danger),
+        .setStyle(ButtonStyle.Secondary),
     ),
   ];
 }

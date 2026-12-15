@@ -115,7 +115,7 @@ export async function createInitialHelpMenu(client) {
     const bugReportButton = new ButtonBuilder()
         .setCustomId(BUG_REPORT_BUTTON_ID)
         .setLabel("Report Bug")
-        .setStyle(ButtonStyle.Danger);
+        .setStyle(ButtonStyle.Secondary);
 
     const supportButton = new ButtonBuilder()
         .setLabel("Support Server")

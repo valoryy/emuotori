@@ -423,7 +423,7 @@ async function handleRemoveTrigger(interaction, triggerChannel, currentConfig, c
         new ButtonBuilder()
             .setCustomId(`confirm_remove_${triggerChannel.id}`)
             .setLabel('Remove Channel')
-            .setStyle(ButtonStyle.Danger),
+            .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
             .setCustomId(`cancel_remove_${triggerChannel.id}`)
             .setLabel('Cancel')

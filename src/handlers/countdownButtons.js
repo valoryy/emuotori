@@ -12,7 +12,7 @@ function createControlButtons(countdownId, isPaused = false) {
         new ButtonBuilder()
             .setCustomId(`countdown_cancel:${countdownId}`)
             .setLabel("❌ Cancel")
-            .setStyle(ButtonStyle.Danger),
+            .setStyle(ButtonStyle.Secondary),
     );
 }
 

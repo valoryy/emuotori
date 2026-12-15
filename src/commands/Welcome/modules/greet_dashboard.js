@@ -137,13 +137,13 @@ function buildButtonRow(cfg, guildId, disabled = false) {
             new ButtonBuilder()
                 .setCustomId(`greet_cfg_toggle_welcome_${guildId}`)
                 .setLabel('Welcome')
-                .setStyle(welcomeOn ? ButtonStyle.Success : ButtonStyle.Danger)
+                .setStyle(welcomeOn ? ButtonStyle.Secondary : ButtonStyle.Secondary)
                 .setEmoji('🟢')
                 .setDisabled(disabled),
             new ButtonBuilder()
                 .setCustomId(`greet_cfg_toggle_goodbye_${guildId}`)
                 .setLabel('Goodbye')
-                .setStyle(goodbyeOn ? ButtonStyle.Success : ButtonStyle.Danger)
+                .setStyle(goodbyeOn ? ButtonStyle.Secondary : ButtonStyle.Secondary)
                 .setEmoji('🔴')
                 .setDisabled(disabled),
         ),
@@ -151,13 +151,13 @@ function buildButtonRow(cfg, guildId, disabled = false) {
             new ButtonBuilder()
                 .setCustomId(`greet_cfg_ping_welcome_${guildId}`)
                 .setLabel('Ping Welcome')
-                .setStyle(welcomePingOn ? ButtonStyle.Primary : ButtonStyle.Secondary)
+                .setStyle(welcomePingOn ? ButtonStyle.Secondary : ButtonStyle.Secondary)
                 .setEmoji('🔔')
                 .setDisabled(disabled),
             new ButtonBuilder()
                 .setCustomId(`greet_cfg_ping_goodbye_${guildId}`)
                 .setLabel('Ping Goodbye')
-                .setStyle(goodbyePingOn ? ButtonStyle.Primary : ButtonStyle.Secondary)
+                .setStyle(goodbyePingOn ? ButtonStyle.Secondary : ButtonStyle.Secondary)
                 .setEmoji('🔔')
                 .setDisabled(disabled),
         ),

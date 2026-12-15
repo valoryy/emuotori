@@ -54,7 +54,7 @@ function buildTicketControlRow({ claimedBy = null } = {}) {
     new ButtonBuilder()
       .setCustomId('ticket_claim')
       .setLabel(claimedBy ? 'Claimed' : 'Claim')
-      .setStyle(claimedBy ? ButtonStyle.Secondary : ButtonStyle.Primary)
+      .setStyle(claimedBy ? ButtonStyle.Secondary : ButtonStyle.Secondary)
       .setEmoji('🙋')
       .setDisabled(!!claimedBy),
     new ButtonBuilder()
@@ -65,7 +65,7 @@ function buildTicketControlRow({ claimedBy = null } = {}) {
     new ButtonBuilder()
       .setCustomId('ticket_close')
       .setLabel('Close')
-      .setStyle(ButtonStyle.Danger)
+      .setStyle(ButtonStyle.Secondary)
       .setEmoji('🔒'),
   );
 }
@@ -195,7 +195,7 @@ export async function createTicket(guild, member, categoryId, reason = 'No reaso
         new ButtonBuilder()
           .setCustomId('ticket_priority:high')
           .setLabel('High')
-          .setStyle(ButtonStyle.Danger)
+          .setStyle(ButtonStyle.Secondary)
           .setEmoji('🔴')
       );
     }
@@ -295,7 +295,7 @@ export async function closeTicket(channel, closer, reason = 'No reason provided'
               new ButtonBuilder().setCustomId(`${base}:2`).setLabel('⭐ 2').setStyle(ButtonStyle.Secondary),
               new ButtonBuilder().setCustomId(`${base}:3`).setLabel('⭐ 3').setStyle(ButtonStyle.Secondary),
               new ButtonBuilder().setCustomId(`${base}:4`).setLabel('⭐ 4').setStyle(ButtonStyle.Secondary),
-              new ButtonBuilder().setCustomId(`${base}:5`).setLabel('⭐ 5').setStyle(ButtonStyle.Primary),
+              new ButtonBuilder().setCustomId(`${base}:5`).setLabel('⭐ 5').setStyle(ButtonStyle.Secondary),
             );
             const declineRow = new ActionRowBuilder().addComponents(
               new ButtonBuilder()
@@ -382,12 +382,12 @@ components: []
       new ButtonBuilder()
         .setCustomId('ticket_reopen')
         .setLabel('Reopen Ticket')
-        .setStyle(ButtonStyle.Success)
+        .setStyle(ButtonStyle.Secondary)
         .setEmoji('🔓'),
       new ButtonBuilder()
         .setCustomId('ticket_delete')
         .setLabel('Delete Ticket')
-        .setStyle(ButtonStyle.Danger)
+        .setStyle(ButtonStyle.Secondary)
         .setEmoji('🗑️')
     );
     

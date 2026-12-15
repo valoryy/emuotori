@@ -120,7 +120,7 @@ function buildButtonRow(settings, guildId, disabled = false) {
         new ButtonBuilder()
             .setCustomId(`app_cfg_toggle_${guildId}`)
             .setLabel('Applications')
-            .setStyle(systemOn ? ButtonStyle.Success : ButtonStyle.Danger)
+            .setStyle(systemOn ? ButtonStyle.Secondary : ButtonStyle.Secondary)
             .setDisabled(disabled),
     );
 }
@@ -330,11 +330,11 @@ async function showApplicationDashboard(rootInteraction, selectedRole, settings,
         new ButtonBuilder()
             .setCustomId(`app_toggle_${selectedRole.roleId}`)
             .setLabel(isEnabled ? 'Disable Application' : 'Enable Application')
-            .setStyle(isEnabled ? ButtonStyle.Danger : ButtonStyle.Success),
+            .setStyle(isEnabled ? ButtonStyle.Secondary : ButtonStyle.Secondary),
         new ButtonBuilder()
             .setCustomId(`app_delete_${selectedRole.roleId}`)
             .setLabel('Delete Application')
-            .setStyle(ButtonStyle.Danger)
+            .setStyle(ButtonStyle.Secondary)
             .setEmoji('🗑️'),
     );
 

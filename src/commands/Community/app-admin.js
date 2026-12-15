@@ -306,11 +306,11 @@ async function handleReview(interaction) {
         new ButtonBuilder()
             .setCustomId(`app_review_approve_${appId}`)
             .setLabel('Approve')
-            .setStyle(ButtonStyle.Success),
+            .setStyle(ButtonStyle.Secondary),
         new ButtonBuilder()
             .setCustomId(`app_review_deny_${appId}`)
             .setLabel('Deny')
-            .setStyle(ButtonStyle.Danger),
+            .setStyle(ButtonStyle.Secondary),
     );
 
     await InteractionHelper.safeEditReply(interaction, {
