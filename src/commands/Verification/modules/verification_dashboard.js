@@ -21,12 +21,31 @@ import { logger } from '../../../utils/logger.js';
 import { TitanBotError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
 import { getGuildConfig, setGuildConfig } from '../../../services/config/guildConfig.js';
 import { getWelcomeConfig } from '../../../utils/database.js';
+import { resolveEmbedUrl } from '../../../utils/welcome.js';
 import { botHasPermission } from '../../../utils/permissionGuard.js';
 import {
     getVerificationPanelStatus,
     formatPanelStatusField,
 } from '../../../utils/panelStatus.js';
 import { startDashboardSession } from '../../../utils/dashboardSession.js';
+
+function buildVerifyEmbed(cfg, guild) {
+    const data = { guild };
+    const embed = new EmbedBuilder()
+        .setDescription(cfg.message || botConfig.verification.defaultMessage)
+        .setColor(getColor('success'));
+
+    const title = cfg.embedTitle ?? 'Server Verification';
+    if (title) embed.setTitle(title);
+
+    const thumbnail = resolveEmbedUrl(cfg.embedThumbnail, data);
+    if (thumbnail) embed.setThumbnail(thumbnail);
+
+    const image = resolveEmbedUrl(cfg.embedImage, data);
+    if (image) embed.setImage(image);
+
+    return embed;
+}
 
 async function updateLivePanel(guild, cfg) {
     if (!cfg.channelId || !cfg.messageId) return;
@@ -36,10 +55,7 @@ async function updateLivePanel(guild, cfg) {
         const msg = await channel.messages.fetch(cfg.messageId).catch(() => null);
         if (!msg) return;
 
-        const verifyEmbed = new EmbedBuilder()
-            .setTitle('Server Verification')
-            .setDescription(cfg.message || botConfig.verification.defaultMessage)
-            .setColor(getColor('success'));
+        const verifyEmbed = buildVerifyEmbed(cfg, guild);
 
         const verifyButton = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
@@ -103,6 +119,11 @@ function buildSelectMenu(guildId) {
                 .setValue('role')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
+                .setLabel('Edit Verification Embed')
+                .setDescription('Edit title, description, thumbnail and image')
+                .setValue('embed')
+                .setEmoji('📝'),
+            new StringSelectMenuOptionBuilder()
                 .setLabel('Edit Verification Message')
                 .setDescription('Customise the message shown on the verification panel embed')
                 .setValue('message')
@@ -155,10 +176,7 @@ async function repostVerificationPanel(guild, cfg) {
         );
     }
 
-    const verifyEmbed = new EmbedBuilder()
-        .setTitle('Server Verification')
-        .setDescription(cfg.message || botConfig.verification.defaultMessage)
-        .setColor(getColor('success'));
+    const verifyEmbed = buildVerifyEmbed(cfg, guild);
 
     const verifyButton = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
@@ -297,6 +315,9 @@ export default {
                             break;
                         case 'role':
                             await handleRole(selectInteraction, interaction, cfg, guildId, client);
+                            break;
+                        case 'embed':
+                            await handleEmbed(selectInteraction, interaction, cfg, guildId, client);
                             break;
                         case 'message':
                             await handleMessage(selectInteraction, interaction, cfg, guildId, client);
@@ -451,10 +472,7 @@ async function handleChannel(selectInteraction, rootInteraction, cfg, guildId, c
 
         if (cfg.enabled !== false) {
             try {
-                const verifyEmbed = new EmbedBuilder()
-                    .setTitle('Server Verification')
-                    .setDescription(cfg.message || botConfig.verification.defaultMessage)
-                    .setColor(getColor('success'));
+                const verifyEmbed = buildVerifyEmbed(cfg, rootInteraction.guild);
 
                 const verifyButton = new ActionRowBuilder().addComponents(
                     new ButtonBuilder()
@@ -665,5 +683,86 @@ async function handleButtonText(selectInteraction, rootInteraction, cfg, guildId
     } catch (error) {
         logger.error('Error in handleButtonText:', error);
         
+    }
+}
+
+function isValidEmbedUrl(value) {
+    if (/^\{server\.icon\}$/.test(value)) return true;
+    try {
+        return ['http:', 'https:'].includes(new URL(value).protocol);
+    } catch {
+        return false;
+    }
+}
+
+async function handleEmbed(selectInteraction, rootInteraction, cfg, guildId, client) {
+    try {
+        const input = (id, name, style, value, required, maxLength, placeholder) => {
+            const t = new TextInputBuilder()
+                .setCustomId(id)
+                .setLabel(name)
+                .setStyle(style)
+                .setRequired(required)
+                .setMaxLength(maxLength);
+            if (value) t.setValue(String(value).slice(0, maxLength));
+            if (placeholder) t.setPlaceholder(placeholder);
+            return new ActionRowBuilder().addComponents(t);
+        };
+
+        const modal = new ModalBuilder()
+            .setCustomId('verif_cfg_embed')
+            .setTitle('Edit Verification Embed')
+            .addComponents(
+                input('title_input', 'Title', TextInputStyle.Short, cfg.embedTitle ?? 'Server Verification', false, 256, 'Leave blank for no title'),
+                input('description_input', 'Description', TextInputStyle.Paragraph, cfg.message || botConfig.verification.defaultMessage, true, 2000),
+                input('thumbnail_input', 'Thumbnail URL', TextInputStyle.Short, cfg.embedThumbnail, false, 500, 'URL or {server.icon}. Blank = none'),
+                input('image_input', 'Image URL', TextInputStyle.Short, cfg.embedImage, false, 500, 'URL or {server.icon}. Blank = none'),
+            );
+
+        await selectInteraction.showModal(modal);
+
+        const submitted = await selectInteraction
+            .awaitModalSubmit({
+                filter: i => i.customId === 'verif_cfg_embed' && i.user.id === selectInteraction.user.id,
+                time: 300_000,
+            })
+            .catch(() => null);
+
+        if (!submitted) return;
+
+        const title = submitted.fields.getTextInputValue('title_input').trim();
+        const description = submitted.fields.getTextInputValue('description_input').trim();
+        const thumbnail = submitted.fields.getTextInputValue('thumbnail_input').trim();
+        const image = submitted.fields.getTextInputValue('image_input').trim();
+
+        for (const [name, value] of [['Thumbnail', thumbnail], ['Image', image]]) {
+            if (value && !isValidEmbedUrl(value)) {
+                await replyUserError(submitted, {
+                    type: ErrorTypes.VALIDATION,
+                    message: `${name} must be an \`http://\` or \`https://\` URL or \`{server.icon}\`. Nothing was saved.`,
+                });
+                return;
+            }
+        }
+
+        cfg.embedTitle = title;
+        cfg.message = description;
+        cfg.embedThumbnail = thumbnail || null;
+        cfg.embedImage = image || null;
+
+        const latestConfig = await getGuildConfig(client, guildId);
+        latestConfig.verification = cfg;
+        await setGuildConfig(client, guildId, latestConfig);
+
+        await updateLivePanel(rootInteraction.guild, cfg);
+
+        await submitted.reply({
+            embeds: [successEmbed('Embed Updated', 'The verification panel has been updated.')],
+            flags: MessageFlags.Ephemeral,
+        });
+
+        await refreshDashboard(rootInteraction, cfg, guildId, client);
+    } catch (error) {
+        logger.error('Error in handleEmbed:', error);
     }
 }

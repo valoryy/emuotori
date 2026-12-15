@@ -89,6 +89,11 @@ function buildSelectMenu(guildId) {
                 .setValue('welcome_channel')
                 .setEmoji('🟢'),
             new StringSelectMenuOptionBuilder()
+                .setLabel('Welcome Embed')
+                .setDescription('Edit title, description, thumbnail and image')
+                .setValue('welcome_embed')
+                .setEmoji('📝'),
+            new StringSelectMenuOptionBuilder()
                 .setLabel('Welcome Message')
                 .setDescription('Edit the text shown when a member joins')
                 .setValue('welcome_message')
@@ -103,6 +108,11 @@ function buildSelectMenu(guildId) {
                 .setDescription('Set the channel where goodbye messages are sent')
                 .setValue('goodbye_channel')
                 .setEmoji('🔴'),
+            new StringSelectMenuOptionBuilder()
+                .setLabel('Goodbye Embed')
+                .setDescription('Edit title, description, thumbnail and image')
+                .setValue('goodbye_embed')
+                .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Goodbye Message')
                 .setDescription('Edit the text shown when a member leaves')
@@ -212,6 +222,12 @@ export default {
                     switch (selectedOption) {
                         case 'welcome_channel':
                             await handleWelcomeChannel(selectInteraction, interaction, cfg, guildId, client);
+                            break;
+                        case 'welcome_embed':
+                            await handleEmbedEditor('welcome', selectInteraction, interaction, cfg, guildId, client);
+                            break;
+                        case 'goodbye_embed':
+                            await handleEmbedEditor('goodbye', selectInteraction, interaction, cfg, guildId, client);
                             break;
                         case 'welcome_message':
                             await handleWelcomeMessage(selectInteraction, interaction, cfg, guildId, client);
@@ -765,6 +781,105 @@ async function handleGoodbyePing(selectInteraction, rootInteraction, cfg, guildI
                 `Leaving users will${cfg.goodbyePing ? '' : ' **not**'} be pinged in the goodbye message.`,
             ),
         ],
+    });
+
+    await refreshDashboard(rootInteraction, cfg, guildId);
+}
+
+function urlOrBlank(value) {
+    return typeof value === 'string' ? value : '';
+}
+
+function isValidEmbedUrl(value) {
+    // Allows http(s) URLs and the {user.avatar} / {server.icon} tokens.
+    if (/^\{(user\.avatar|server\.icon)\}$/.test(value)) return true;
+    try {
+        return ['http:', 'https:'].includes(new URL(value).protocol);
+    } catch {
+        return false;
+    }
+}
+
+async function handleEmbedEditor(side, selectInteraction, rootInteraction, cfg, guildId, client) {
+    const isWelcome = side === 'welcome';
+    const label = isWelcome ? 'Welcome' : 'Goodbye';
+    const customId = `greet_cfg_${side}_embed`;
+    const embedCfg = (isWelcome ? cfg.welcomeEmbed : cfg.leaveEmbed) || {};
+    const currentDescription = isWelcome
+        ? cfg.welcomeMessage || 'Welcome {user} to {server}!'
+        : cfg.leaveMessage || '{user.tag} has left the server.';
+    const currentImage = isWelcome
+        ? cfg.welcomeImage
+        : typeof embedCfg.image === 'string' ? embedCfg.image : embedCfg.image?.url;
+
+    const input = (id, name, style, value, required, maxLength, placeholder) => {
+        const t = new TextInputBuilder()
+            .setCustomId(id)
+            .setLabel(name)
+            .setStyle(style)
+            .setRequired(required)
+            .setMaxLength(maxLength);
+        if (value) t.setValue(value.slice(0, maxLength));
+        if (placeholder) t.setPlaceholder(placeholder);
+        return new ActionRowBuilder().addComponents(t);
+    };
+
+    const modal = new ModalBuilder()
+        .setCustomId(customId)
+        .setTitle(`Edit ${label} Embed`)
+        .addComponents(
+            input('title_input', 'Title', TextInputStyle.Short, urlOrBlank(embedCfg.title), false, 256, 'Leave blank for no title'),
+            input('description_input', 'Description ({user}, {server}, ...)', TextInputStyle.Paragraph, currentDescription, true, 2000),
+            input('thumbnail_input', 'Thumbnail URL', TextInputStyle.Short, urlOrBlank(embedCfg.thumbnail), false, 500, 'URL, {user.avatar} or {server.icon}. Blank = user avatar'),
+            input('image_input', 'Image URL', TextInputStyle.Short, urlOrBlank(currentImage), false, 500, 'URL or {server.icon}. Blank = no image'),
+        );
+
+    try {
+        await selectInteraction.showModal(modal);
+    } catch {
+        return;
+    }
+
+    const submitted = await selectInteraction
+        .awaitModalSubmit({
+            filter: i => i.customId === customId && i.user.id === selectInteraction.user.id,
+            time: 300_000,
+        })
+        .catch(() => null);
+
+    if (!submitted) return;
+
+    const title = submitted.fields.getTextInputValue('title_input').trim();
+    const description = submitted.fields.getTextInputValue('description_input').trim();
+    const thumbnail = submitted.fields.getTextInputValue('thumbnail_input').trim();
+    const image = submitted.fields.getTextInputValue('image_input').trim();
+
+    for (const [name, value] of [['Thumbnail', thumbnail], ['Image', image]]) {
+        if (value && !isValidEmbedUrl(value)) {
+            await replyUserError(submitted, {
+                type: ErrorTypes.VALIDATION,
+                message: `${name} must be an \`http://\` or \`https://\` URL, \`{user.avatar}\` or \`{server.icon}\`. Nothing was saved.`,
+            });
+            return;
+        }
+    }
+
+    // An empty title is kept as '' (no title) rather than falling back to the default.
+    const nextEmbed = { ...embedCfg, title, thumbnail: thumbnail || true };
+    if (isWelcome) {
+        cfg.welcomeMessage = description;
+        cfg.welcomeImage = image || null;
+        cfg.welcomeEmbed = { ...nextEmbed, description };
+    } else {
+        cfg.leaveMessage = description;
+        if (image) nextEmbed.image = image; else delete nextEmbed.image;
+        cfg.leaveEmbed = { ...nextEmbed, description };
+    }
+    await saveWelcomeConfig(client, guildId, cfg);
+
+    await submitted.reply({
+        embeds: [successEmbed(`${label} Embed Updated`, 'The embed settings have been saved.')],
+        flags: MessageFlags.Ephemeral,
     });
 
     await refreshDashboard(rootInteraction, cfg, guildId);

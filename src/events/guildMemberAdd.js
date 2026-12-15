@@ -2,7 +2,7 @@ import { Events, EmbedBuilder, PermissionFlagsBits } from 'discord.js';
 import { getColor, botConfig } from '../config/bot.js';
 import { getGuildConfig } from '../services/config/guildConfig.js';
 import { getWelcomeConfig } from '../utils/database.js';
-import { formatWelcomeMessage } from '../utils/welcome.js';
+import { formatWelcomeMessage, resolveEmbedUrl } from '../utils/welcome.js';
 import { logEvent, EVENT_TYPES } from '../services/loggingService.js';
 import { getServerCounters, updateCounter } from '../services/serverstatsService.js';
 import { setBirthday as dbSetBirthday } from '../utils/database.js';
@@ -38,7 +38,7 @@ export default {
                 const messageContent = welcomeConfig.welcomePing ? user.toString() : null;
 
                 const embedTitle = formatWelcomeMessage(
-                    welcomeConfig.welcomeEmbed?.title || '🎉 Welcome!',
+                    welcomeConfig.welcomeEmbed?.title ?? '🎉 Welcome!',
                     formatData
                 );
                 const embedFooter = welcomeConfig.welcomeEmbed?.footer
@@ -54,21 +54,23 @@ export default {
                 } else {
                     const embed = new EmbedBuilder()
                         .setColor(welcomeConfig.welcomeEmbed?.color || getColor('success'))
-                        .setTitle(embedTitle)
                         .setDescription(welcomeMessage)
-                        .setThumbnail(user.displayAvatarURL())
-                        .addFields(
-                            { name: 'User', value: `${user.tag} (${user.id})`, inline: true },
-                            { name: 'Member Count', value: guild.memberCount.toString(), inline: true }
-                        )
                         .setTimestamp()
                         .setFooter({ text: embedFooter });
                     
-                    if (welcomeConfig.welcomeImage) {
-                        embed.setImage(welcomeConfig.welcomeImage);
-                    } else if (welcomeConfig.welcomeEmbed?.image?.url) {
-                        embed.setImage(welcomeConfig.welcomeEmbed.image.url);
-                    }
+                    if (embedTitle) embed.setTitle(embedTitle);
+
+                    const thumbSetting = welcomeConfig.welcomeEmbed?.thumbnail;
+                    const thumbnailUrl = typeof thumbSetting === 'string' && thumbSetting.trim()
+                        ? resolveEmbedUrl(thumbSetting, formatData)
+                        : (thumbSetting === false ? null : user.displayAvatarURL());
+                    if (thumbnailUrl) embed.setThumbnail(thumbnailUrl);
+
+                    const imageUrl = resolveEmbedUrl(
+                        welcomeConfig.welcomeImage || welcomeConfig.welcomeEmbed?.image?.url,
+                        formatData
+                    );
+                    if (imageUrl) embed.setImage(imageUrl);
                     
                     await channel.send({ 
                         content: messageContent,
