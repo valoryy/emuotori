@@ -79,22 +79,47 @@ export default {
                 )
                 .addRoleOption(option =>
                     option.setName('role2')
-                        .setDescription('Second role to add')
+                        .setDescription('Role 2 to add')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role3')
-                        .setDescription('Third role to add')
+                        .setDescription('Role 3 to add')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role4')
-                        .setDescription('Fourth role to add')
+                        .setDescription('Role 4 to add')
                         .setRequired(false)
                 )
                 .addRoleOption(option =>
                     option.setName('role5')
-                        .setDescription('Fifth role to add')
+                        .setDescription('Role 5 to add')
+                        .setRequired(false)
+                )
+                .addRoleOption(option =>
+                    option.setName('role6')
+                        .setDescription('Role 6 to add')
+                        .setRequired(false)
+                )
+                .addRoleOption(option =>
+                    option.setName('role7')
+                        .setDescription('Role 7 to add')
+                        .setRequired(false)
+                )
+                .addRoleOption(option =>
+                    option.setName('role8')
+                        .setDescription('Role 8 to add')
+                        .setRequired(false)
+                )
+                .addRoleOption(option =>
+                    option.setName('role9')
+                        .setDescription('Role 9 to add')
+                        .setRequired(false)
+                )
+                .addRoleOption(option =>
+                    option.setName('role10')
+                        .setDescription('Role 10 to add')
                         .setRequired(false)
                 )
                 .addStringOption(option =>
@@ -120,6 +145,31 @@ export default {
                 .addStringOption(option =>
                     option.setName('emoji5')
                         .setDescription('Emoji for the role5 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji6')
+                        .setDescription('Emoji for the role6 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji7')
+                        .setDescription('Emoji for the role7 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji8')
+                        .setDescription('Emoji for the role8 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji9')
+                        .setDescription('Emoji for the role9 button (default 🎭)')
+                        .setRequired(false)
+                )
+                .addStringOption(option =>
+                    option.setName('emoji10')
+                        .setDescription('Emoji for the role10 button (default 🎭)')
                         .setRequired(false)
                 )
                 .addAttachmentOption(option =>
@@ -302,7 +352,7 @@ async function handleSetup(interaction) {
     const roleValidationErrors = [];
     const seenRoleIds = new Set();
     
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 10; i++) {
         const role = interaction.options.getRole(`role${i}`);
         if (role) {
             if (seenRoleIds.has(role.id)) {
@@ -363,7 +413,7 @@ async function handleSetup(interaction) {
     }
 
     const emojis = {};
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 10; i++) {
         const raw = interaction.options.getString(`emoji${i + 1}`);
         const roleOpt = interaction.options.getRole(`role${i + 1}`);
         if (!raw || !roleOpt) continue;
