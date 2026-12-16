@@ -6,7 +6,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
 import { handleInteractionError, replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 
-import ticketConfig from './modules/ticket_dashboard.js';
+import ticketConfig, { buildPanelEmbed, buildPanelButtonRow, isValidEmbedUrl } from './modules/ticket_dashboard.js';
 
 export default {
     data: new SlashCommandBuilder()
@@ -84,7 +84,19 @@ export default {
                         .setName("dm_on_close")
                         .setDescription("Send DM to user when their ticket is closed (default: true)")
                         .setRequired(false),
+                )
+                .addStringOption((option) =>
+                    option
+                        .setName("thumbnail")
+                        .setDescription("Panel thumbnail: an image URL or {server.icon} (default: {server.icon})")
+                        .setMaxLength(500)
+                        .setRequired(false),
                 ),
+        )
+        .addSubcommand((subcommand) =>
+            subcommand
+                .setName("test")
+                .setDescription("Preview the ticket panel (only you can see it)"),
         )
         .addSubcommand((subcommand) =>
             subcommand
@@ -118,6 +130,15 @@ export default {
             return ticketConfig.execute(interaction, config, client);
         }
 
+        if (subcommand === "test") {
+            const gConfig = await getGuildConfig(client, interaction.guildId);
+            return await InteractionHelper.safeEditReply(interaction, {
+                content: "**Ticket panel preview** (only you can see this; the button is disabled).",
+                embeds: [buildPanelEmbed(gConfig || {}, interaction.guild)],
+                components: [buildPanelButtonRow(gConfig || {}, interaction.guild, { customId: "ticket_preview_disabled", disabled: true })],
+            });
+        }
+
         if (subcommand === "setup") {
             const existingConfig = await getGuildConfig(client, interaction.guildId);
             if (existingConfig?.ticketPanelChannelId) {
@@ -136,19 +157,18 @@ const panelMessage = interaction.options.getString("panel_message") || "Click th
             const maxTicketsPerUser = interaction.options.getInteger("max_tickets_per_user") || 3;
 const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
 
-            const setupEmbed = createEmbed({ 
-                title: "Support Tickets", 
-description: panelMessage,
-                color: getColor('info')
-            });
+            const thumbnail = (interaction.options.getString("thumbnail") ?? "{server.icon}").trim();
+            if (thumbnail && !isValidEmbedUrl(thumbnail)) {
+                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Thumbnail must be an `http://` or `https://` URL or `{server.icon}`.' });
+            }
 
-            const ticketButton = new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId("create_ticket")
-.setLabel(buttonLabel)
-                    .setStyle(ButtonStyle.Secondary)
-                    .setEmoji("📩"),
-            );
+            const panelSettings = {
+                ticketPanelMessage: panelMessage,
+                ticketButtonLabel: buttonLabel,
+                ticketEmbedThumbnail: thumbnail || null,
+            };
+            const setupEmbed = buildPanelEmbed(panelSettings, interaction.guild);
+            const ticketButton = buildPanelButtonRow(panelSettings, interaction.guild);
 
             try {
                 const sentPanel = await panelChannel.send({
@@ -165,6 +185,7 @@ description: panelMessage,
                     currentConfig.ticketPanelMessageId = sentPanel?.id || null;
                     currentConfig.ticketPanelMessage = panelMessage;
                     currentConfig.ticketButtonLabel = buttonLabel;
+                    currentConfig.ticketEmbedThumbnail = thumbnail || null;
                     currentConfig.maxTicketsPerUser = maxTicketsPerUser;
                     currentConfig.dmOnClose = dmOnClose;
 

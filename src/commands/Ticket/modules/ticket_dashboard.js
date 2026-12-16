@@ -29,6 +29,7 @@ import {
     formatPanelStatusField,
 } from '../../../utils/panelStatus.js';
 import { startDashboardSession } from '../../../utils/dashboardSession.js';
+import { resolveEmbedUrl, resolveCustomEmojis } from '../../../utils/welcome.js';
 
 function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = null) {
     const dmEnabled = guildConfig.dmOnClose !== false;
@@ -79,21 +80,62 @@ async function persistPanelMessageId(client, guildId, guildConfig, messageId) {
     }
 }
 
-function buildPanelEmbed(config) {
-    return new EmbedBuilder()
-        .setTitle('Support Tickets')
-        .setDescription(config.ticketPanelMessage || 'Click the button below to create a support ticket.')
-        .setColor(getColor('info'));
+export const DEFAULT_TICKET_PANEL_MESSAGE = 'Click the button below to create a support ticket.';
+export const DEFAULT_TICKET_EMBED_TITLE = 'Support Tickets';
+export const DEFAULT_TICKET_BUTTON_EMOJI = '📩';
+
+// Resolves the button emoji setting: unset keeps the default, blank means none, otherwise a
+// unicode emoji, <:name:id>, or a :name: shortcode for an emoji the bot can see.
+export function resolveTicketButtonEmoji(setting, guild) {
+    if (setting === undefined || setting === null) return DEFAULT_TICKET_BUTTON_EMOJI;
+    const text = resolveCustomEmojis(String(setting).trim(), guild);
+    const custom = /^<a?:\w{2,32}:\d{17,20}>$/.test(text);
+    const unicode = /^(\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3)/u.test(text);
+    return custom || unicode ? text : null;
 }
 
-function buildPanelButtonRow(config) {
-    return new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-            .setCustomId('create_ticket')
-            .setLabel(config.ticketButtonLabel || 'Create Ticket')
-            .setStyle(ButtonStyle.Secondary)
-            .setEmoji('📩'),
-    );
+export function isValidEmbedUrl(value) {
+    if (/^\{server\.icon\}$/.test(value)) return true;
+    try {
+        return ['http:', 'https:'].includes(new URL(value).protocol);
+    } catch {
+        return false;
+    }
+}
+
+export function buildPanelEmbed(config, guild) {
+    const data = { guild };
+    const embed = new EmbedBuilder()
+        .setDescription(resolveCustomEmojis(config.ticketPanelMessage || DEFAULT_TICKET_PANEL_MESSAGE, guild))
+        .setColor(getColor('info'));
+
+    const title = config.ticketEmbedTitle ?? DEFAULT_TICKET_EMBED_TITLE;
+    if (title) embed.setTitle(title);
+
+    const thumbnail = resolveEmbedUrl(config.ticketEmbedThumbnail, data);
+    if (thumbnail) embed.setThumbnail(thumbnail);
+
+    const image = resolveEmbedUrl(config.ticketEmbedImage, data);
+    if (image) embed.setImage(image);
+
+    return embed;
+}
+
+export function buildPanelButtonRow(config, guild, { customId = 'create_ticket', disabled = false } = {}) {
+    const button = new ButtonBuilder()
+        .setCustomId(customId)
+        .setLabel(config.ticketButtonLabel || 'Create Ticket')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(disabled);
+    const emoji = resolveTicketButtonEmoji(config.ticketButtonEmoji, guild);
+    if (emoji) {
+        try {
+            button.setEmoji(emoji);
+        } catch (error) {
+            logger.warn('Invalid ticket button emoji, posting without it:', error.message);
+        }
+    }
+    return new ActionRowBuilder().addComponents(button);
 }
 
 async function repostTicketPanel(client, guild, guildConfig, guildId) {
@@ -107,8 +149,8 @@ async function repostTicketPanel(client, guild, guildConfig, guildId) {
     }
 
     const sentPanel = await channel.send({
-        embeds: [buildPanelEmbed(guildConfig)],
-        components: [buildPanelButtonRow(guildConfig)],
+        embeds: [buildPanelEmbed(guildConfig, guild)],
+        components: [buildPanelButtonRow(guildConfig, guild)],
     });
 
     await persistPanelMessageId(client, guildId, guildConfig, sentPanel.id);
@@ -180,13 +222,13 @@ function buildSelectMenu(guildId) {
         .setPlaceholder('Select a setting to configure...')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Panel Message')
-                .setDescription('Change the message displayed on the ticket creation panel')
+                .setLabel('Edit Panel Embed')
+                .setDescription('Edit title, description, thumbnail and image')
                 .setValue('panel_message')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Button Label')
-                .setDescription('Change the label on the Create Ticket button')
+                .setLabel('Edit Button (text and emoji)')
+                .setDescription('Change the label and emoji on the ticket button')
                 .setValue('button_label')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
@@ -245,8 +287,8 @@ async function updateLivePanel(client, guild, config, guildId) {
         if (!panelStatus.exists || !panelStatus.message) return false;
 
         await panelStatus.message.edit({
-            embeds: [buildPanelEmbed(config)],
-            components: [buildPanelButtonRow(config)],
+            embeds: [buildPanelEmbed(config, guild)],
+            components: [buildPanelButtonRow(config, guild)],
         });
         return true;
     } catch (error) {
@@ -344,24 +386,26 @@ export default {
 };
 
 async function handlePanelMessage(selectInteraction, rootInteraction, guildConfig, guildId, client) {
+    const input = (id, name, style, value, required, maxLength, placeholder) => {
+        const t = new TextInputBuilder()
+            .setCustomId(id)
+            .setLabel(name)
+            .setStyle(style)
+            .setRequired(required)
+            .setMaxLength(maxLength);
+        if (value) t.setValue(String(value).slice(0, maxLength));
+        if (placeholder) t.setPlaceholder(placeholder);
+        return new ActionRowBuilder().addComponents(t);
+    };
+
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_panel_msg')
-        .setTitle('📝 Edit Panel Message')
+        .setTitle('Edit Ticket Panel Embed')
         .addComponents(
-            new ActionRowBuilder().addComponents(
-                new TextInputBuilder()
-                    .setCustomId('panel_msg_input')
-                    .setLabel('Panel Message')
-                    .setStyle(TextInputStyle.Paragraph)
-                    .setValue(
-                        guildConfig.ticketPanelMessage ||
-                            'Click the button below to create a support ticket.',
-                    )
-                    .setMaxLength(2000)
-                    .setMinLength(1)
-                    .setRequired(true)
-                    .setPlaceholder('Click the button below to create a support ticket.'),
-            ),
+            input('title_input', 'Title', TextInputStyle.Short, guildConfig.ticketEmbedTitle ?? DEFAULT_TICKET_EMBED_TITLE, false, 256, 'Leave blank for no title'),
+            input('panel_msg_input', 'Description', TextInputStyle.Paragraph, guildConfig.ticketPanelMessage || DEFAULT_TICKET_PANEL_MESSAGE, true, 2000),
+            input('thumbnail_input', 'Thumbnail URL', TextInputStyle.Short, guildConfig.ticketEmbedThumbnail, false, 500, 'URL or {server.icon}. Blank = none'),
+            input('image_input', 'Image URL', TextInputStyle.Short, guildConfig.ticketEmbedImage, false, 500, 'URL or {server.icon}. Blank = none'),
         );
 
     await selectInteraction.showModal(modal);
@@ -370,14 +414,31 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
         .awaitModalSubmit({
             filter: i =>
                 i.customId === 'ticket_cfg_panel_msg' && i.user.id === selectInteraction.user.id,
-            time: 120_000,
+            time: 300_000,
         })
         .catch(() => null);
 
     if (!submitted) return;
 
-    const newMessage = submitted.fields.getTextInputValue('panel_msg_input').trim();
-    guildConfig.ticketPanelMessage = newMessage;
+    const title = submitted.fields.getTextInputValue('title_input').trim();
+    const description = submitted.fields.getTextInputValue('panel_msg_input').trim();
+    const thumbnail = submitted.fields.getTextInputValue('thumbnail_input').trim();
+    const image = submitted.fields.getTextInputValue('image_input').trim();
+
+    for (const [name, value] of [['Thumbnail', thumbnail], ['Image', image]]) {
+        if (value && !isValidEmbedUrl(value)) {
+            await replyUserError(submitted, {
+                type: ErrorTypes.VALIDATION,
+                message: `${name} must be an \`http://\` or \`https://\` URL or \`{server.icon}\`. Nothing was saved.`,
+            });
+            return;
+        }
+    }
+
+    guildConfig.ticketEmbedTitle = title;
+    guildConfig.ticketPanelMessage = description;
+    guildConfig.ticketEmbedThumbnail = thumbnail || null;
+    guildConfig.ticketEmbedImage = image || null;
     await setGuildConfig(client, guildId, guildConfig);
 
     const panelUpdated = await updateLivePanel(client, rootInteraction.guild, guildConfig, guildId);
@@ -385,8 +446,8 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
     await submitted.reply({
         embeds: [
             successEmbed(
-                '✅ Panel Message Updated',
-                `The panel message has been updated.${
+                '✅ Panel Embed Updated',
+                `The ticket panel embed has been updated.${
                     panelUpdated
                         ? '\nThe live ticket panel has also been refreshed.'
                         : '\n> **Note:** The live panel could not be located. Use **Repost Panel** on the dashboard to restore it.'
@@ -402,7 +463,7 @@ async function handlePanelMessage(selectInteraction, rootInteraction, guildConfi
 async function handleButtonLabel(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_btn_label')
-        .setTitle('🏷️ Edit Button Label')
+        .setTitle('Edit Ticket Button')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
@@ -414,6 +475,16 @@ async function handleButtonLabel(selectInteraction, rootInteraction, guildConfig
                     .setMinLength(1)
                     .setRequired(true)
                     .setPlaceholder('Create Ticket'),
+            ),
+            new ActionRowBuilder().addComponents(
+                new TextInputBuilder()
+                    .setCustomId('btn_emoji_input')
+                    .setLabel('Button emoji')
+                    .setStyle(TextInputStyle.Short)
+                    .setPlaceholder('📩, :name: or <:name:id>. Leave blank for no emoji')
+                    .setValue(guildConfig.ticketButtonEmoji ?? DEFAULT_TICKET_BUTTON_EMOJI)
+                    .setMaxLength(100)
+                    .setRequired(false),
             ),
         );
 
@@ -431,6 +502,7 @@ async function handleButtonLabel(selectInteraction, rootInteraction, guildConfig
 
     const newLabel = submitted.fields.getTextInputValue('btn_label_input').trim();
     guildConfig.ticketButtonLabel = newLabel;
+    guildConfig.ticketButtonEmoji = submitted.fields.getTextInputValue('btn_emoji_input').trim();
     await setGuildConfig(client, guildId, guildConfig);
 
     const panelUpdated = await updateLivePanel(client, rootInteraction.guild, guildConfig, guildId);
@@ -438,7 +510,7 @@ async function handleButtonLabel(selectInteraction, rootInteraction, guildConfig
     await submitted.reply({
         embeds: [
             successEmbed(
-                '✅ Button Label Updated',
+                '✅ Button Updated',
                 `Button label changed to \`${newLabel}\`.${
                     panelUpdated
                         ? '\nThe live ticket panel button has also been updated.'
