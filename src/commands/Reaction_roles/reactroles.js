@@ -1,5 +1,5 @@
 import { getColor } from '../../config/bot.js';
-import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, RoleSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ButtonBuilder, ButtonStyle, MessageFlags, ComponentType, parseEmoji, EmbedBuilder, LabelBuilder, CheckboxBuilder, TextDisplayBuilder } from 'discord.js';
+import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, RoleSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ButtonBuilder, ButtonStyle, MessageFlags, ComponentType, parseEmoji, EmbedBuilder, LabelBuilder, FileUploadBuilder, CheckboxBuilder, TextDisplayBuilder } from 'discord.js';
 import { createEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
 import { createError, TitanBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
@@ -552,6 +552,11 @@ function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild
             .setStyle(ButtonStyle.Secondary)
             .setEmoji('✏️'),
         new ButtonBuilder()
+            .setCustomId(`rr_edit_image_${guildId}`)
+            .setLabel('Change Image')
+            .setStyle(ButtonStyle.Secondary)
+            .setEmoji('🖼️'),
+        new ButtonBuilder()
             .setCustomId(`rr_delete_${guildId}`)
             .setLabel('Delete Panel')
             .setStyle(ButtonStyle.Secondary)
@@ -653,10 +658,7 @@ async function handleImage(interaction) {
         throw createError('Panel message missing', ErrorTypes.VALIDATION, 'The panel message no longer exists. Repost it from the dashboard first.');
     }
 
-    // Re-upload so the image doesn't expire with the interaction's temporary URL.
-    const fileName = image.name || 'panel-image.png';
-    const embed = EmbedBuilder.from(msg.embeds[0]).setImage(`attachment://${fileName}`);
-    await msg.edit({ embeds: [embed], files: [{ attachment: image.url, name: fileName }], attachments: [] });
+    await applyPanelImage(msg, image);
 
     await InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed('Image Updated', 'The panel image has been updated.')],
@@ -741,6 +743,7 @@ async function handleDashboard(interaction, selectedPanelId) {
         selectMenuId: `rr_opts_${guildId}`,
         buttonMatcher: (customId) =>
             customId === `rr_edit_text_${guildId}` ||
+            customId === `rr_edit_image_${guildId}` ||
             customId === `rr_delete_${guildId}` ||
             customId === `rr_repost_${guildId}`,
         onSelect: async (selectInteraction) => {
@@ -783,11 +786,93 @@ async function handleDashboard(interaction, selectedPanelId) {
                 return;
             }
 
+            if (btnInteraction.customId === `rr_edit_image_${guildId}`) {
+                await handleEditImage(btnInteraction, interaction, panelData, guildId, guild, client);
+                return;
+            }
+
             if (btnInteraction.customId === `rr_delete_${guildId}`) {
                 await handleDeletePanel(btnInteraction, interaction, panelData, panels, guildId, guild, client);
             }
         },
     });
+}
+
+async function applyPanelImage(msg, image) {
+    // Re-upload so the image doesn't expire with the interaction's temporary URL.
+    const fileName = image.name || 'panel-image.png';
+    const embed = EmbedBuilder.from(msg.embeds[0]).setImage(`attachment://${fileName}`);
+    await msg.edit({ embeds: [embed], files: [{ attachment: image.url, name: fileName }], attachments: [] });
+}
+
+async function handleEditImage(buttonInteraction, rootInteraction, panelData, guildId, guild, client) {
+    const channel = guild.channels.cache.get(panelData.channelId);
+    const discordMsg = channel
+        ? await channel.messages.fetch(panelData.messageId).catch(() => null)
+        : null;
+
+    if (!discordMsg?.embeds?.[0]) {
+        await replyUserError(buttonInteraction, {
+            type: ErrorTypes.VALIDATION,
+            message: 'The panel message no longer exists. Repost it first.',
+        }).catch(() => {});
+        return;
+    }
+
+    const modal = new ModalBuilder()
+        .setCustomId('rr_edit_image')
+        .setTitle('Change Panel Image')
+        .addLabelComponents(
+            new LabelBuilder()
+                .setLabel('Image')
+                .setDescription('Upload a png, jpg, gif or webp')
+                .setFileUploadComponent(
+                    new FileUploadBuilder()
+                        .setCustomId('panel_image')
+                        .setMinValues(1)
+                        .setMaxValues(1)
+                        .setRequired(true),
+                ),
+        );
+
+    try {
+        await buttonInteraction.showModal(modal);
+    } catch (error) {
+        logger.error('Error showing edit image modal:', error);
+        await replyUserError(buttonInteraction, {
+            type: ErrorTypes.UNKNOWN,
+            message: 'Failed to show the image upload form. Please try again.',
+        }).catch(() => {});
+        return;
+    }
+
+    const submitted = await buttonInteraction
+        .awaitModalSubmit({
+            filter: i => i.customId === 'rr_edit_image' && i.user.id === buttonInteraction.user.id,
+            time: 300_000,
+        })
+        .catch(() => null);
+
+    if (!submitted) return;
+
+    const image = submitted.fields.getUploadedFiles('panel_image')?.first();
+    if (!image || !image.contentType?.startsWith('image/')) {
+        await submitted.reply({
+            embeds: [warningEmbed('Not an image', 'Please upload an image file (png, jpg, gif or webp).')],
+            flags: MessageFlags.Ephemeral,
+        });
+        return;
+    }
+
+    await applyPanelImage(discordMsg, image);
+
+    await submitted.reply({
+        embeds: [successEmbed('Image Updated', 'The panel image has been updated.')],
+        flags: MessageFlags.Ephemeral,
+    });
+
+    const refreshedMsg = await channel.messages.fetch(panelData.messageId).catch(() => null);
+    await showPanelDashboard(rootInteraction, panelData, refreshedMsg, guildId, guild, client);
 }
 
 async function handleEditText(buttonInteraction, rootInteraction, panelData, guildId, guild, client) {
