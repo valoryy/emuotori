@@ -39,7 +39,6 @@ function buildRoleButtonRows(roles, emojis = {}) {
             roles.slice(i, i + 5).map(role =>
                 new ButtonBuilder()
                     .setCustomId(`reaction_roles:${role.id}`)
-                    .setLabel(truncateText(role.name, 80))
                     .setEmoji(emojis?.[role.id] || DEFAULT_ROLE_EMOJI)
                     .setStyle(ButtonStyle.Secondary)
             )
@@ -143,6 +142,22 @@ export default {
         )
         .addSubcommand(subcommand =>
             subcommand
+                .setName('image')
+                .setDescription('Add or change the image on a panel')
+                .addStringOption(option =>
+                    option.setName('panel')
+                        .setDescription('The reaction role panel')
+                        .setRequired(true)
+                        .setAutocomplete(true)
+                )
+                .addAttachmentOption(option =>
+                    option.setName('image')
+                        .setDescription('The image to show on the panel')
+                        .setRequired(true)
+                )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
                 .setName('emoji')
                 .setDescription('Change the emoji on a role button')
                 .addStringOption(option =>
@@ -173,12 +188,14 @@ export default {
             await handleDashboard(interaction, selectedPanelId);
         } else if (subcommand === 'emoji') {
             await handleEmoji(interaction);
+        } else if (subcommand === 'image') {
+            await handleImage(interaction);
         }
     },
 
     async autocomplete(interaction) {
         if (interaction.commandName !== 'reactroles') return;
-        if (!['dashboard', 'emoji'].includes(interaction.options.getSubcommand())) return;
+        if (!['dashboard', 'emoji', 'image'].includes(interaction.options.getSubcommand())) return;
 
         // Autocomplete must respond within 3s. Build choices from stored panel data and
         // cached channels/messages only — no network fetches — to avoid DiscordAPIError 10062.
@@ -612,6 +629,38 @@ async function repostReactionRolePanel(guild, panelData, client, guildId, fallba
     const sent = await channel.send({ embeds: [panelEmbed], components: row });
     await migrateReactionRoleMessageId(client, guildId, panelData, sent.id);
     return sent;
+}
+
+async function handleImage(interaction) {
+    const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+    if (!deferSuccess) return;
+
+    const messageId = interaction.options.getString('panel');
+    const image = interaction.options.getAttachment('image');
+
+    if (!image.contentType?.startsWith('image/')) {
+        throw createError('Non-image attachment', ErrorTypes.VALIDATION, 'The attachment must be an image (png, jpg, gif, webp).', { contentType: image.contentType });
+    }
+
+    const panels = await getAllReactionRoleMessages(interaction.client, interaction.guildId);
+    const panel = panels?.find(p => p.messageId === messageId);
+    if (!panel) {
+        throw createError('Panel not found', ErrorTypes.VALIDATION, 'I could not find that panel.');
+    }
+
+    const msg = await fetchPanelDiscordMessage(interaction.guild, panel);
+    if (!msg?.embeds?.[0]) {
+        throw createError('Panel message missing', ErrorTypes.VALIDATION, 'The panel message no longer exists. Repost it from the dashboard first.');
+    }
+
+    // Re-upload so the image doesn't expire with the interaction's temporary URL.
+    const fileName = image.name || 'panel-image.png';
+    const embed = EmbedBuilder.from(msg.embeds[0]).setImage(`attachment://${fileName}`);
+    await msg.edit({ embeds: [embed], files: [{ attachment: image.url, name: fileName }], attachments: [] });
+
+    await InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Image Updated', 'The panel image has been updated.')],
+    });
 }
 
 async function handleEmoji(interaction) {
