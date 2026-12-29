@@ -2,6 +2,36 @@ import { getAFKKey } from '../utils/database.js';
 
 const DEFAULT_AFK_REASON = 'I am away right now.';
 
+export function formatAfkDuration(setAt, now = Date.now()) {
+  if (setAt == null || setAt === '') {
+    return 'an unknown amount of time';
+  }
+
+  const startedAt = new Date(setAt).getTime();
+  if (!Number.isFinite(startedAt)) {
+    return 'an unknown amount of time';
+  }
+
+  const elapsedSeconds = Math.max(0, Math.floor((now - startedAt) / 1000));
+  if (elapsedSeconds < 60) {
+    return `${elapsedSeconds} second${elapsedSeconds === 1 ? '' : 's'}`;
+  }
+
+  const elapsedMinutes = Math.floor(elapsedSeconds / 60);
+  const hours = Math.floor(elapsedMinutes / 60);
+  const minutes = elapsedMinutes % 60;
+  const parts = [];
+
+  if (hours > 0) {
+    parts.push(`${hours} hour${hours === 1 ? '' : 's'}`);
+  }
+  if (minutes > 0) {
+    parts.push(`${minutes} minute${minutes === 1 ? '' : 's'}`);
+  }
+
+  return parts.join(' and ');
+}
+
 export async function getAfkStatus(client, guildId, userId) {
   const status = await client.db.get(getAFKKey(guildId, userId), null);
   if (!status || typeof status !== 'object') {
@@ -44,7 +74,7 @@ export async function handleAfkMessage(message, client, { skipAuthorClear = fals
     const authorStatus = await clearAfkStatus(client, message.guild.id, message.author.id);
     if (authorStatus) {
       await message.channel.send(
-        `Welcome back, ${message.author}! Your AFK status is cleared!☆♡`,
+        `Welcome back, ${message.author}! You were away for ${formatAfkDuration(authorStatus.setAt)}. Your AFK status is cleared!☆♡`,
       );
     }
   }
@@ -60,7 +90,7 @@ export async function handleAfkMessage(message, client, { skipAuthorClear = fals
     }
 
     await message.channel.send({
-      content: `${user} is AFK: ${status.reason}♡`,
+      content: `${user} is AFK: ${status.reason} · Away for ${formatAfkDuration(status.setAt)}♡`,
       allowedMentions: { parse: [] },
     });
   }
