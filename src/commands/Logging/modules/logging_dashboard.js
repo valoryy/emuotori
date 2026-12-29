@@ -1,4 +1,4 @@
-import { EmbedBuilder, MessageFlags, PermissionsBitField } from 'discord.js';
+import { EmbedBuilder, PermissionsBitField } from 'discord.js';
 import { getColor } from '../../../config/bot.js';
 import { getGuildConfig } from '../../../services/config/guildConfig.js';
 import { getLoggingStatus } from '../../../services/loggingService.js';
@@ -12,6 +12,7 @@ import {
 } from '../../../utils/logging/loggingUi.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
 import { logger } from '../../../utils/logger.js';
+import { registerPublicDashboard } from '../../../utils/publicDashboardAccess.js';
 
 import { replyUserError, ErrorTypes } from '../../../utils/errorHandler.js';
 export function getCategoryStatus(enabledEvents, category, auditEnabled) {
@@ -185,9 +186,10 @@ export default {
         return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'uh oh! you need **Manage Server** permission to peek at the logging dashboard!' });
       }
 
-      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      await InteractionHelper.safeDefer(interaction);
       const { embed, components } = await buildLoggingDashboardView(interaction, client);
       await InteractionHelper.safeEditReply(interaction, { embeds: [embed], components });
+      await registerPublicDashboard(interaction);
     } catch (error) {
       logger.error('logging_dashboard error:', error);
       await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'nuu... i could not open the logging dashboard!' });

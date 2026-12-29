@@ -22,6 +22,7 @@ import {
   createDashboardCollectorFilter,
   isCommandAccessCustomId,
 } from './modules/commands_dashboard.js';
+import { registerPublicDashboard } from '../../utils/publicDashboardAccess.js';
 
 const DASHBOARD_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -161,7 +162,7 @@ export default {
     const subcommand = interaction.options.getSubcommand();
 
     if (subcommand === 'dashboard') {
-      const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const deferred = await InteractionHelper.safeDefer(interaction);
       if (!deferred) {
         return;
       }
@@ -176,6 +177,7 @@ export default {
       if (!replyMessage) {
         return;
       }
+      await registerPublicDashboard(interaction, { message: replyMessage, timeoutMs: DASHBOARD_TIMEOUT_MS });
 
       const collector = replyMessage.createMessageComponentCollector({
         filter: createDashboardCollectorFilter(interaction.user.id, interaction.guildId),

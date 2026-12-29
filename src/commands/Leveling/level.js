@@ -67,16 +67,16 @@ export default {
     category: 'Leveling',
 
     async execute(interaction, config, client) {
-        const deferred = await InteractionHelper.safeDefer(interaction, {
-            flags: MessageFlags.Ephemeral,
-        });
+        const subcommand = interaction.options.getSubcommand();
+        const deferred = await InteractionHelper.safeDefer(
+            interaction,
+            subcommand === 'dashboard' ? {} : { flags: MessageFlags.Ephemeral },
+        );
         if (!deferred) return;
 
         if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
             return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'uh oh! you need **Manage Server** permission to use this command!' });
         }
-
-        const subcommand = interaction.options.getSubcommand();
 
         if (subcommand === 'dashboard') {
             return levelDashboard.execute(interaction, config, client);

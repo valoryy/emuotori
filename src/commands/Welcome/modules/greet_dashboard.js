@@ -18,6 +18,7 @@ import {
     TextDisplayBuilder,
 } from 'discord.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
+import { registerPublicDashboard } from '../../../utils/publicDashboardAccess.js';
 import { successEmbed } from '../../../utils/embeds.js';
 import { logger } from '../../../utils/logger.js';
 import { TitanBotError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
@@ -194,7 +195,7 @@ export default {
                 );
             }
 
-            await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+            await InteractionHelper.safeDefer(interaction);
             if (!interaction.deferred) {
                 return;
             }
@@ -208,6 +209,7 @@ export default {
                     new ActionRowBuilder().addComponents(selectMenu),
                 ],
             });
+            await registerPublicDashboard(interaction);
 
             const collector = interaction.channel.createMessageComponentCollector({
                 componentType: ComponentType.StringSelect,

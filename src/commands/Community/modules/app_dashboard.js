@@ -19,6 +19,7 @@ import {
     TextDisplayBuilder,
 } from 'discord.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
+import { registerPublicDashboard } from '../../../utils/publicDashboardAccess.js';
 import { successEmbed } from '../../../utils/embeds.js';
 import { logger } from '../../../utils/logger.js';
 import { TitanBotError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
@@ -142,7 +143,8 @@ export default {
         try {
             const guildId = interaction.guild.id;
 
-            await InteractionHelper.safeDefer(interaction, { flags: ['Ephemeral'] });
+            await InteractionHelper.safeDefer(interaction);
+            await registerPublicDashboard(interaction);
 
             const [settings, roles] = await Promise.all([
                 getApplicationSettings(client, guildId),

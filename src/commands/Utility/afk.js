@@ -25,6 +25,11 @@ export default {
       interaction.options.getString('reason'),
     );
 
+    await interaction.channel.send({
+      content: `${interaction.user} is now AFK: ${reason}♡`,
+      allowedMentions: { parse: [] },
+    });
+
     await InteractionHelper.safeReply(interaction, {
       embeds: [successEmbed('AFK status set!☆', `I’ll let everyone know you’re away: ${reason}♡`)],
       flags: MessageFlags.Ephemeral,
