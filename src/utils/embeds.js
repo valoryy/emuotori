@@ -62,6 +62,11 @@ EmbedBuilder.prototype.setTitle = function setSanitizedTitle(title) {
   return originalSetTitle.call(this, addKiraTitleMarker(sanitizeEmbedText(title)));
 };
 
+export function setPlainEmbedTitle(embed, title) {
+  const sanitizedTitle = sanitizeEmbedText(String(title ?? '')).slice(0, 256);
+  return originalSetTitle.call(embed, sanitizedTitle);
+}
+
 EmbedBuilder.prototype.setAuthor = function setSanitizedAuthor(author) {
   if (typeof author === 'string') {
     return originalSetAuthor.call(this, sanitizeEmbedText(author));

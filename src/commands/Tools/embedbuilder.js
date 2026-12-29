@@ -18,7 +18,7 @@ import {
     RadioGroupBuilder,
 } from 'discord.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { successEmbed } from '../../utils/embeds.js';
+import { setPlainEmbedTitle, successEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
 import { TitanBotError, replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 import { getColor } from '../../config/bot.js';
@@ -69,7 +69,7 @@ function resolveEmbedColor(value) {
 function buildPreviewEmbed(state) {
     const embed = new EmbedBuilder();
 
-    if (state.title)       embed.setTitle(state.title.substring(0, 256));
+    if (state.title)       setPlainEmbedTitle(embed, state.title);
     if (state.description) embed.setDescription(state.description.substring(0, 4096));
 
     embed.setColor(resolveEmbedColor(state.color));
@@ -121,11 +121,12 @@ function buildDashboardEmbed(state) {
         `**Fields** › ${state.fields.length} / ${MAX_FIELDS}`,
     ];
 
-    return new EmbedBuilder()
-        .setTitle('Embed Builder — Control Panel')
+    const dashboardEmbed = new EmbedBuilder()
         .setDescription(lines.join('\n'))
         .setColor(getColor('info'))
         .setFooter({ text: 'The preview above updates live · Closes after 5 min of inactivity' });
+    setPlainEmbedTitle(dashboardEmbed, 'Embed Builder — Control Panel');
+    return dashboardEmbed;
 }
 
 function buildMainMenu(state) {
