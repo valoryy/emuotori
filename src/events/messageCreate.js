@@ -19,6 +19,7 @@ import {
   recordCorrectCount,
 } from '../services/countingGameService.js';
 import { handleAutoresponders } from '../services/autoresponderService.js';
+import { handleAfkMessage } from '../services/afkService.js';
 
 const MESSAGE_XP_RATE_LIMIT_ATTEMPTS = 12;
 const MESSAGE_XP_RATE_LIMIT_WINDOW_MS = 10000;
@@ -37,6 +38,14 @@ export default {
       }
 
       const prefixHandled = await handlePrefixCommand(message, client);
+      try {
+        await handleAfkMessage(message, client, {
+          skipAuthorClear: prefixHandled === 'afk',
+        });
+      } catch (error) {
+        logger.error('Error handling AFK status for message:', error);
+      }
+
       if (!prefixHandled) {
         await handleAutoresponders(message, client);
       }
@@ -145,7 +154,7 @@ async function handlePrefixCommand(message, client) {
     logger.info(`Executing prefix command: ${prefix}${commandName} (resolved to ${resolvedCommandName}) by ${message.author.tag}`);
     
     await executePrefixCommand(command, message, args, client, prefix, guildConfig);
-    return true;
+    return resolvedCommandName;
   } catch (error) {
     logger.error('Error handling prefix command:', error);
     return false;
