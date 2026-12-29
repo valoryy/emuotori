@@ -15,6 +15,7 @@ import { isCommandEnabled } from '../services/commandAccessService.js';
 import {
   getCountingGameConfig,
   saveCountingGameConfig,
+  isCountingAttempt,
   isValidCountingMessage,
   recordCorrectCount,
 } from '../services/countingGameService.js';
@@ -169,6 +170,11 @@ async function handleCountingGame(message, client) {
     }
 
     const content = message.content.trim();
+    if (!isCountingAttempt(content, config)) {
+      // Normal chat (for example letters only) is ignored and does not reset the count.
+      return false;
+    }
+
     const validCount = isValidCountingMessage(content, config);
     const invalidAttempt = !validCount || message.author.id === config.lastUserId;
 
@@ -189,7 +195,11 @@ async function handleCountingGame(message, client) {
       return true;
     }
 
-    await recordCorrectCount(client, message.guild.id, message.author.id);
+    const result = await recordCorrectCount(client, message.guild.id, message.author.id);
+    await message.react('✅').catch(() => {});
+    if (result.isNewRecord) {
+      await message.react('☑️').catch(() => {});
+    }
     return true;
   } catch (error) {
     logger.error('Error handling counting game:', error);
