@@ -177,6 +177,7 @@ const DEFAULT_COUNTING_GAME = {
   lastUserId: null,
   currentStreak: 0,
   bestStreak: 0,
+  highestCount: 0,
   leaderboard: {},
 };
 
@@ -187,6 +188,7 @@ function normalizeCountingGame(state) {
   };
 
   normalized.system = COUNTING_SYSTEMS[normalized.system] ? normalized.system : 'decimal';
+  normalized.highestCount = Number.isFinite(Number(normalized.highestCount)) ? Number(normalized.highestCount) : 0;
   normalized.leaderboard = normalized.leaderboard && typeof normalized.leaderboard === 'object'
     ? { ...normalized.leaderboard }
     : {};
@@ -234,16 +236,22 @@ export async function recordCorrectCount(client, guildId, userId) {
   const leaderboard = { ...config.leaderboard };
   leaderboard[userId] = (leaderboard[userId] || 0) + 1;
 
+  const countedValue = config.nextNumber || 1;
+  const previousHighest = config.highestCount || 0;
+  const isNewRecord = countedValue > previousHighest;
+
   const updatedConfig = {
     ...config,
     leaderboard,
     lastUserId: userId,
     currentStreak: (config.currentStreak || 0) + 1,
     bestStreak: Math.max(config.bestStreak || 0, (config.currentStreak || 0) + 1),
-    nextNumber: (config.nextNumber || 1) + 1,
+    highestCount: Math.max(previousHighest, countedValue),
+    nextNumber: countedValue + 1,
   };
 
-  return saveCountingGameConfig(client, guildId, updatedConfig);
+  const savedConfig = await saveCountingGameConfig(client, guildId, updatedConfig);
+  return { config: savedConfig, countedValue, isNewRecord };
 }
 
 export function getCountingSystemChoices() {
@@ -260,6 +268,14 @@ export function getCountingSystemLabel(systemKey) {
 export function getExpectedCountValue(config) {
   const system = COUNTING_SYSTEMS[config.system] ? config.system : 'decimal';
   return COUNTING_SYSTEMS[system].toString(config.nextNumber || 1);
+}
+
+export function isCountingAttempt(content, config) {
+  const trimmed = content.trim();
+  if (!trimmed) return false;
+  const system = COUNTING_SYSTEMS[config.system] ? config.system : 'decimal';
+  const current = COUNTING_SYSTEMS[system];
+  return current.parse(trimmed) !== null;
 }
 
 export function isValidCountingMessage(content, config) {
@@ -288,6 +304,7 @@ export async function activateCountingGame(client, guildId, channelId, system = 
     lastUserId: null,
     currentStreak: 0,
     bestStreak: 0,
+    highestCount: 0,
     leaderboard: {},
   });
 
