@@ -196,10 +196,7 @@ async function handleCountingGame(message, client) {
     }
 
     const result = await recordCorrectCount(client, message.guild.id, message.author.id);
-    await message.react('✅').catch(() => {});
-    if (result.isNewRecord) {
-      await message.react('☑️').catch(() => {});
-    }
+    await message.react(result.isNewRecord ? '☑️' : '✅').catch(() => {});
     return true;
   } catch (error) {
     logger.error('Error handling counting game:', error);
