@@ -22,6 +22,7 @@ import { successEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
 import { TitanBotError, replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 import { getColor } from '../../config/bot.js';
+import { registerPublicDashboard } from '../../utils/publicDashboardAccess.js';
 
 const MAX_FIELDS = 25;
 const IDLE_TIMEOUT = 900_000; 
@@ -1047,9 +1048,7 @@ export default {
 
     async execute(interaction) {
         try {
-            const deferSuccess = await InteractionHelper.safeDefer(interaction, {
-                flags: MessageFlags.Ephemeral,
-            });
+            const deferSuccess = await InteractionHelper.safeDefer(interaction);
             if (!deferSuccess) return;
 
             const guild = interaction.guild;
@@ -1067,11 +1066,16 @@ export default {
             };
 
             await refreshDashboard(interaction, state);
+            const dashboardMessage = await registerPublicDashboard(interaction, {
+                timeoutMs: IDLE_TIMEOUT,
+            });
 
             const collector = interaction.channel.createMessageComponentCollector({
                 componentType: ComponentType.Button,
                 filter: i =>
-                    i.user.id === interaction.user.id && i.customId.startsWith('eb_main_'),
+                    i.user.id === interaction.user.id &&
+                    i.message.id === dashboardMessage.id &&
+                    i.customId.startsWith('eb_main_'),
                 time: IDLE_TIMEOUT,
             });
 
