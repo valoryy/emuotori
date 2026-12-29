@@ -70,7 +70,7 @@ export default {
         guildId: message.guild.id,
         eventType: EVENT_TYPES.MESSAGE_DELETE,
         data: {
-          title: 'oh! message deleted!',
+          title: 'Uwahhh!!☆ A message just got deleted!♡',
           lines: metaLines,
           quoted: true,
           section: messageBody ? { title: 'Message', body: messageBody || '*(empty message)*' } : null,

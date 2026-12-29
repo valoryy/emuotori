@@ -110,17 +110,17 @@ export function buildOverviewEmbed(snapshot, guild) {
   });
 
   fields.push({
-    name: 'How to Use',
+    name: 'How to Use ☆',
     value: [
-      '• Select a category below to manage commands and subcommands',
-      '• `/commands disable` — turn off a category or specific command',
-      '• `/commands enable` — turn something back on',
+      '• Pick a category below to manage commands and subcommands!☆',
+      '• `/commands disable` — give a category or command a break.',
+      '• `/commands enable` — bring it back when you’re ready!♡',
     ].join('\n'),
   });
 
   return createEmbed({
     title: '⚙️ Command Access',
-    description: `Manage slash and prefix commands for **${guild.name}**. Subcommands (e.g. \`birthday list\`) are listed separately.`,
+    description: `Choose which slash and prefix commands are ready in **${guild.name}**! Subcommands are listed separately, okay?♡`,
     color: 'info',
     fields,
     footer: '🔒 commands & configwizard always stay available',
@@ -165,17 +165,17 @@ export function buildCategoryEmbed(category, guild) {
   });
 
   fields.push({
-    name: 'How to Use',
+    name: 'How to Use ☆',
     value: [
-      '• Use the dropdown to toggle individual commands or subcommands',
-      '• **Disable All** turns off the whole category',
-      '• **Clear Overrides** re-enables individually disabled entries',
+      '• Use the dropdown to toggle commands or subcommands!☆',
+      '• **Disable All** gives the whole category a break.',
+      '• **Clear Overrides** turns individually disabled commands back on!♡',
     ].join('\n'),
   });
 
   return createEmbed({
     title: `${category.icon} ${category.displayName}`,
-    description: `Command access for **${guild.name}**.`,
+    description: `Pick which commands are ready to go in **${guild.name}**!♡`,
     color: category.categoryDisabled ? 'error' : category.disabledCount > 0 ? 'warning' : 'success',
     fields,
     footer: '🔒 Protected entries cannot be disabled',
@@ -196,13 +196,13 @@ export function buildOverviewComponents(guildId, snapshot) {
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(customId(DASHBOARD_CATEGORY_SELECT, guildId))
-        .setPlaceholder('📁 Select a category...')
+        .setPlaceholder('📁 Pick a category to explore!☆')
         .addOptions(categoryOptions),
     ),
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_REFRESH, guildId))
-        .setLabel('Refresh')
+        .setLabel('Refresh!☆')
         .setEmoji('🔄')
         .setStyle(ButtonStyle.Secondary),
     ),
@@ -227,17 +227,17 @@ export function buildCategoryComponents(guildId, category) {
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_HOME, guildId))
-        .setLabel('Back')
+        .setLabel('Back ☆')
         .setEmoji('◀️')
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_TOGGLE_CATEGORY, guildId, category.key))
-        .setLabel(category.categoryDisabled ? 'Enable Category' : 'Disable Category')
+        .setLabel(category.categoryDisabled ? 'Enable Category!☆' : 'Disable Category')
         .setEmoji(category.categoryDisabled ? '🟢' : '🔴')
         .setStyle(category.categoryDisabled ? ButtonStyle.Secondary : ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_ENABLE_ALL, guildId, category.key))
-        .setLabel('Enable All')
+        .setLabel('Enable All!☆')
         .setEmoji('✅')
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
@@ -247,7 +247,7 @@ export function buildCategoryComponents(guildId, category) {
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(customId(DASHBOARD_RESET_COMMANDS, guildId, category.key))
-        .setLabel('Clear Overrides')
+        .setLabel('Clear Overrides♡')
         .setEmoji('🧹')
         .setStyle(ButtonStyle.Secondary),
     ),
@@ -258,7 +258,7 @@ export function buildCategoryComponents(guildId, category) {
       new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
           .setCustomId(customId(DASHBOARD_COMMAND_SELECT, guildId, category.key))
-          .setPlaceholder('Toggle a command or subcommand...')
+          .setPlaceholder('Pick a command to toggle, okay?☆')
           .addOptions(commandOptions),
       ),
     );

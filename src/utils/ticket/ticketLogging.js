@@ -101,14 +101,14 @@ function getLogChannelForEventType(config, eventType) {
 const TICKET_LOG_COLOR = 0xFF66BB;
 
 const TICKET_EVENT_STYLES = {
-  open: { color: TICKET_LOG_COLOR, title: 'wonderhoy! ticket opened!' },
-  close: { color: TICKET_LOG_COLOR, title: 'byebye ticket! closed!' },
-  delete: { color: TICKET_LOG_COLOR, title: 'poof! ticket deleted!' },
-  claim: { color: TICKET_LOG_COLOR, title: 'yay! ticket claimed!' },
-  unclaim: { color: TICKET_LOG_COLOR, title: 'oh! ticket unclaimed!' },
-  priority: { color: TICKET_LOG_COLOR, title: 'sparkle! priority updated!' },
-  transcript: { color: TICKET_LOG_COLOR, title: 'ta-da! transcript ready!' },
-  feedback: { color: TICKET_LOG_COLOR, title: 'yippee! feedback received!' },
+  open: { color: TICKET_LOG_COLOR, title: 'WON☆WON☆WONDERHOYY!! Ticket opened!♡' },
+  close: { color: TICKET_LOG_COLOR, title: 'Byebye, ticket closed!☆' },
+  delete: { color: TICKET_LOG_COLOR, title: 'Poof!☆ Ticket deleted!♡' },
+  claim: { color: TICKET_LOG_COLOR, title: 'Yay!☆ Ticket claimed!♡' },
+  unclaim: { color: TICKET_LOG_COLOR, title: 'Oh! Ticket unclaimed!☆' },
+  priority: { color: TICKET_LOG_COLOR, title: 'Kira☆kira! Priority updated!♡' },
+  transcript: { color: TICKET_LOG_COLOR, title: 'Ta-da!☆ Transcript ready!♡' },
+  feedback: { color: TICKET_LOG_COLOR, title: 'Yippee!☆ Feedback received!♡' },
 };
 
 async function createTicketLogEmbed(guild, event) {

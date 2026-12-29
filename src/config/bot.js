@@ -302,10 +302,10 @@ export const botConfig = {
   // =========================
   verification: {
     // Message shown when posting the verification panel.
-    defaultMessage: "yay! click the button below to verify yourself and join the fun!",
+    defaultMessage: "Tap the button below to verify and join the fun!☆ Let’s go kira☆kira together!♡",
 
     // Text on the verification button.
-    defaultButtonText: "verify!",
+    defaultButtonText: "Verify!☆",
 
     // Automatic verification behavior.
     autoVerify: {
@@ -372,11 +372,11 @@ export const botConfig = {
     // Welcome template posted when a user joins.
     // Placeholders: {user}, {server}, {memberCount}
     defaultWelcomeMessage:
-      "wonderhoy! welcome {user} to {server}! we now have {memberCount} friends!",
+      "WON☆WON☆WONDERHOYY!! Welcome {user} to {server}! We have {memberCount} members now!♡",
     // Goodbye template posted when a user leaves.
     // Placeholders: {user}, {memberCount}
     defaultGoodbyeMessage:
-      "byebye {user}! we'll miss you! we now have {memberCount} friends.",
+      "Aww, {user} left us... We have {memberCount} members now. Come visit again, okay?♡",
     // Channel ID for welcome messages.
     defaultWelcomeChannel: null,
     // Channel ID for goodbye messages.
@@ -404,9 +404,9 @@ export const botConfig = {
     },
     messages: {
       // Default response messages for counter actions.
-      created: "yay! made counter **{name}**!",
-      deleted: "byebye counter **{name}**!",
-      updated: "sparkle! updated counter **{name}**!",
+      created: "Yay!☆ Created the **{name}** counter!♡",
+      deleted: "Uwahhh!!☆ Deleted the **{name}** counter.",
+      updated: "Wonderhoy!☆ Updated the **{name}** counter!♡",
     },
     types: {
       // Built-in counter types and how each count is calculated.
@@ -434,13 +434,12 @@ export const botConfig = {
   // GENERIC BOT MESSAGES
   // =========================
   messages: {
-    noPermission: "uh oh! it seems like you do not have permission to use this command!",
-    cooldownActive: "slow down!! please wait {time} before using this command again! ehehe!",
-    errorOccurred: "something wrong has happened! nuu...",
-    missingPermissions:
-      "oopsies! i am missing permissions to do this command...",
-    commandDisabled: "byebye command! this one is turned off right now!",
-    maintenanceMode: "re-rebooting! i am under maintenance right now! wonderhoy soon!",
+    noPermission: "Uwahhh!!☆ You need permission to use this command!♡",
+    cooldownActive: "Ehehe, one moment please!☆ Try again in {time}, okay?♡",
+    errorOccurred: "Uwahhh!!☆ Something went wrong... I'm sorry!♡",
+    missingPermissions: "Uwahhh!!☆ I need a few more permissions to do that!♡",
+    commandDisabled: "That command is taking a little break right now!☆",
+    maintenanceMode: "Rehearsal time!☆ I'm under maintenance right now—please try again soon!♡",
   },
 
   // =========================

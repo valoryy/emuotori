@@ -53,8 +53,8 @@ export async function buildLoggingDashboardView(interaction, client) {
   const { enabled: enabledCount, total } = countEnabledCategories(loggingStatus.enabledEvents, auditEnabled);
 
   const embed = new EmbedBuilder()
-    .setTitle('wonderhoy! logging dashboard!')
-    .setDescription(`pick your sparkly log channels, event categories, and filters for **${interaction.guild.name}**!`)
+    .setTitle('WON☆WON☆WONDERHOYY!! Logging Dashboard♡')
+    .setDescription(`Let's make server logs kira☆kira for **${interaction.guild.name}**! Choose channels, categories, and filters below, okay?♡`)
     .setColor(auditEnabled ? getColor('success') : getColor('warning'))
     .addFields(
       {
@@ -108,11 +108,11 @@ export async function buildLoggingCategoriesView(interaction, client) {
   }).join('\n');
 
   const embed = new EmbedBuilder()
-    .setTitle('event categories!')
+    .setTitle('Event Categories ☆')
     .setDescription(
       auditEnabled
-        ? 'pick which kinds of events i should log for you!'
-        : 'uh oh! logging is turned off right now! turn it on from the main dashboard!',
+        ? 'Pick which events Emu should announce in your audit channel!☆'
+        : 'Uwahhh!!☆ Logging is off. Turn it on from the main dashboard to send logs!♡',
     )
     .setColor(getColor('info'))
     .addFields({ name: 'Category Status', value: categoryLines, inline: false })
@@ -136,8 +136,8 @@ export async function buildLoggingFilterView(interaction, client) {
     : '*no ignored channels yet!*';
 
   const embed = new EmbedBuilder()
-    .setTitle('log ignore filters!')
-    .setDescription('users and channels here will be skipped when i send audit logs!')
+    .setTitle('Log Ignore Filters ☆')
+    .setDescription('Users and channels on this list will be skipped in audit logs, okay?♡')
     .setColor(getColor('info'))
     .addFields(
       { name: 'Ignored Users', value: userLines.slice(0, 1024), inline: false },

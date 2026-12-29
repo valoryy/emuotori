@@ -7,7 +7,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
     .setName("roll")
-    .setDescription("roll sparkly dice! (like 2d20 or 1d6+5)")
+    .setDescription("Roll kira☆kira dice! (like 2d20 or 1d6+5)")
     .addStringOption((option) =>
       option
         .setName("notation")

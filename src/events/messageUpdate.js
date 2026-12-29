@@ -42,7 +42,7 @@ export default {
         guildId: newMessage.guild.id,
         eventType: EVENT_TYPES.MESSAGE_EDIT,
         data: {
-          title: 'ooh! message edited!',
+          title: 'Uwahhh!!☆ A message just got edited!♡',
           lines: metaLines,
           quoted: true,
           fields: [

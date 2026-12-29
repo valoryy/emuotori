@@ -56,8 +56,8 @@ async function buildDashboardEmbed(settings, roles, guild, client) {
             : '`Not set`';
 
     return new EmbedBuilder()
-        .setTitle('Applications Dashboard')
-        .setDescription(`Manage application settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setTitle('WON☆WON☆WONDERHOYY!! Applications♡')
+        .setDescription(`Let’s make **${guild.name}**'s applications kira☆kira! Pick a setting to edit, okay?♡`)
         .setColor(getColor('info'))
         .addFields(
             { name: 'Application Status', value: settings.enabled ? 'Enabled' : 'Disabled', inline: true },
@@ -79,36 +79,36 @@ async function buildDashboardEmbed(settings, roles, guild, client) {
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`app_cfg_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Pick an application setting!☆')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Log Channel')
-                .setDescription('Set the channel where new applications are logged')
+                .setLabel('Log Channel ☆')
+                .setDescription('Choose where new applications are announced!♡')
                 .setValue('log_channel')
                 .setEmoji('📢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Manager Roles')
-                .setDescription('Add or remove a role that can manage applications')
+                .setLabel('Manager Roles ☆')
+                .setDescription('Choose who can help manage applications!♡')
                 .setValue('manager_role')
                 .setEmoji('🛡️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Questions')
-                .setDescription('Customise the questions shown on the application form')
+                .setLabel('Edit Questions ☆')
+                .setDescription('Make the application questions your own!♡')
                 .setValue('questions')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Add Application Role')
-                .setDescription('Add a role that members can apply for')
+                .setLabel('Add Application Role ☆')
+                .setDescription('Let members apply for another role!♡')
                 .setValue('role_add')
                 .setEmoji('➕'),
             new StringSelectMenuOptionBuilder()
                 .setLabel('Remove Application Role')
-                .setDescription('Remove a role from the applications list')
+                .setDescription('Remove a role from the applications list, okay?')
                 .setValue('role_remove')
                 .setEmoji('➖'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Retention Period')
-                .setDescription('Set how long pending and reviewed applications are kept')
+                .setLabel('Retention Period ☆')
+                .setDescription('Choose how long applications are kept!♡')
                 .setValue('retention')
                 .setEmoji('🗑️'),
         );
@@ -198,20 +198,20 @@ export default {
 async function showApplicationSelector(interaction, roles, settings, guildId, client) {
     const selectMenu = new StringSelectMenuBuilder()
         .setCustomId(`app_select_${guildId}`)
-        .setPlaceholder('Select an application to configure...')
+        .setPlaceholder('Choose an application to configure!☆')
         .addOptions(
             roles.map(role =>
                 new StringSelectMenuOptionBuilder()
                     .setLabel(role.name)
-                    .setDescription(`Configure the ${role.name} application`)
+                    .setDescription(`Set up the ${role.name} application!♡`)
                     .setValue(role.roleId)
                     .setEmoji('📋'),
             ),
         );
 
     const embed = new EmbedBuilder()
-        .setTitle('Select Application')
-        .setDescription('Choose which application role you want to configure.')
+        .setTitle('Choose an Application ☆')
+        .setDescription('Which application role shall we set up?♡')
         .setColor(getColor('info'));
 
     await InteractionHelper.safeEditReply(interaction, {
@@ -285,8 +285,8 @@ async function showApplicationDashboard(rootInteraction, selectedRole, settings,
         : '`None configured`';
 
     const embed = new EmbedBuilder()
-        .setTitle('📋 Application Dashboard')
-        .setDescription(`Configuration for **${selectedRole.name}**`)
+        .setTitle('Application Dashboard ☆')
+        .setDescription(`Let’s set up the **${selectedRole.name}** application!♡`)
         .setColor(isEnabled ? getColor('success') : getColor('error'))
         .addFields(
             { 
@@ -329,7 +329,7 @@ async function showApplicationDashboard(rootInteraction, selectedRole, settings,
     const controlButtons = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`app_toggle_${selectedRole.roleId}`)
-            .setLabel(isEnabled ? 'Disable Application' : 'Enable Application')
+            .setLabel(isEnabled ? 'Disable Application' : 'Enable Application!☆')
             .setStyle(isEnabled ? ButtonStyle.Secondary : ButtonStyle.Secondary),
         new ButtonBuilder()
             .setCustomId(`app_delete_${selectedRole.roleId}`)
@@ -414,8 +414,8 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
     collector.on('end', async (collected, reason) => {
         if (reason === 'time') {
             const timeoutEmbed = new EmbedBuilder()
-                .setTitle('\u23f0 Dashboard Timed Out')
-                .setDescription('This dashboard has been closed due to inactivity. Please run the command again to continue.')
+                .setTitle('Dashboard took a nap ☆')
+                .setDescription('This dashboard closed after a little while. Run the command again to keep going, okay?♡')
                 .setColor(getColor('error'));
                 
             await InteractionHelper.safeEditReply(interaction, {
@@ -472,8 +472,8 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
         globalToggleCollector.on('end', async (collected, reason) => {
             if (reason === 'time') {
                 const timeoutEmbed = new EmbedBuilder()
-                    .setTitle('Configuration Timeout')
-                    .setDescription('This dashboard session has timed out due to inactivity (10 minutes).\n\nTo continue configuring your applications, please run the command again.')
+                    .setTitle('Configuration Timeout ☆')
+                    .setDescription('This dashboard session timed out after 10 minutes. Run the command again to keep configuring, okay?♡')
                     .setColor(getColor('warning'));
                     
                 await InteractionHelper.safeEditReply(interaction, {
@@ -565,8 +565,8 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
         btnCollector.on('end', async (collected, reason) => {
             if (reason === 'time') {
                 const timeoutEmbed = new EmbedBuilder()
-                    .setTitle('Configuration Timeout')
-                    .setDescription('This dashboard session has timed out due to inactivity (10 minutes).\n\nTo continue configuring your applications, please run the command again.')
+                    .setTitle('Configuration Timeout ☆')
+                    .setDescription('This dashboard session timed out after 10 minutes. Run the command again to keep configuring, okay?♡')
                     .setColor(getColor('warning'));
                     
                 await InteractionHelper.safeEditReply(interaction, {
@@ -648,7 +648,7 @@ function setupCollectors(interaction, settings, roles, guildId, client, selected
 function buildApplicationSelectMenu(guildId, roleId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`app_cfg_${roleId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Pick an application setting!☆')
         .addOptions(
             new StringSelectMenuOptionBuilder()
                 .setLabel('Log Channel')
