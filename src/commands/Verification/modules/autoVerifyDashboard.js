@@ -14,6 +14,7 @@ import {
     EmbedBuilder,
 } from 'discord.js';
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
+import { registerPublicDashboard } from '../../../utils/publicDashboardAccess.js';
 import { successEmbed } from '../../../utils/embeds.js';
 import { logger } from '../../../utils/logger.js';
 import { TitanBotError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
@@ -166,11 +167,10 @@ export default {
                             .setFooter({ text: 'Dashboard closes after 10 minutes of inactivity' })
                             .setTimestamp()
                     ],
-                    flags: MessageFlags.Ephemeral
                 });
             }
 
-            await InteractionHelper.safeDefer(interaction, { ephemeral: true });
+            await InteractionHelper.safeDefer(interaction);
 
             const selectMenu = buildSelectMenu(guildId);
 
@@ -198,8 +198,8 @@ export default {
                     buildButtonRow(guildConfig, guildId),
                     new ActionRowBuilder().addComponents(selectMenu),
                 ],
-                flags: MessageFlags.Ephemeral,
             });
+            await registerPublicDashboard(interaction);
 
             const collector = interaction.channel.createMessageComponentCollector({
                 componentType: ComponentType.StringSelect,

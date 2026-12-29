@@ -276,7 +276,7 @@ export default {
                 );
             }
 
-            await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+            await InteractionHelper.safeDefer(interaction);
 
             let verifiedUserCount = 0;
             let conflictSummary = '';
@@ -320,7 +320,6 @@ export default {
                     buildButtonRow(cfg, guildId, false, panelStatus),
                     new ActionRowBuilder().addComponents(buildSelectMenu(guildId)),
                 ],
-                flags: MessageFlags.Ephemeral,
                 selectMenuId: `verif_cfg_${guildId}`,
                 buttonMatcher: (customId) =>
                     customId === `verif_cfg_toggle_${guildId}` || customId === `verif_cfg_repost_${guildId}`,

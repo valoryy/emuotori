@@ -3,6 +3,7 @@ import { getColor } from '../config/bot.js';
 import { TitanBotError, ErrorTypes, replyUserError } from './errorHandler.js';
 import { InteractionHelper } from './interactionHelper.js';
 import { logger } from './logger.js';
+import { registerPublicDashboard } from './publicDashboardAccess.js';
 
 function matchesCustomId(customId, matcher) {
     if (typeof matcher === 'function') return matcher(customId);
@@ -59,6 +60,9 @@ export async function startDashboardSession({
 
     const replyMessage = await interaction.fetchReply().catch(() => null);
     const replyMessageId = replyMessage?.id;
+    if (replyMessage && !flags) {
+        await registerPublicDashboard(interaction, { message: replyMessage, timeoutMs });
+    }
 
     const belongsToDashboard = (componentInteraction) =>
         componentInteraction.user.id === interaction.user.id &&

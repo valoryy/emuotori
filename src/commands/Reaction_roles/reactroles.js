@@ -554,7 +554,7 @@ async function showPanelDashboard(interaction, panelData, discordMsg, guildId, g
     }
 
     const payload = buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild, panelStatus);
-    await InteractionHelper.safeEditReply(interaction, { ...payload, flags: DASHBOARD_EPHEMERAL });
+    await InteractionHelper.safeEditReply(interaction, payload);
 }
 
 function buildReactionRoleDashboardPayload(panelData, discordMsg, guildId, guild, panelStatus = null) {
@@ -748,7 +748,7 @@ async function handleEmoji(interaction) {
 }
 
 async function handleDashboard(interaction, selectedPanelId) {
-    const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: DASHBOARD_EPHEMERAL });
+    const deferSuccess = await InteractionHelper.safeDefer(interaction);
     if (!deferSuccess) return;
 
     const client = interaction.client;
@@ -789,7 +789,6 @@ async function handleDashboard(interaction, selectedPanelId) {
     await startDashboardSession({
         interaction,
         ...payload,
-        flags: DASHBOARD_EPHEMERAL,
         selectMenuId: `rr_opts_${guildId}`,
         buttonMatcher: (customId) =>
             customId === `rr_edit_text_${guildId}` ||

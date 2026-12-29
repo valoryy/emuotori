@@ -2,6 +2,7 @@ import { getColor } from '../../config/bot.js';
 import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, StringSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, EmbedBuilder, LabelBuilder } from 'discord.js';
 import { successEmbed, warningEmbed } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
+import { registerPublicDashboard } from '../../utils/publicDashboardAccess.js';
 import { TitanBotError, ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import {
@@ -84,7 +85,10 @@ export default {
             }
 
             const subcommand = interaction.options.getSubcommand();
-            await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+            await InteractionHelper.safeDefer(
+                interaction,
+                subcommand === 'dashboard' ? {} : { flags: MessageFlags.Ephemeral },
+            );
 
             let responseEmbed;
 
@@ -292,9 +296,11 @@ async function handleConfigSubcommand(interaction, client) {
                 'Failed to open configuration controls. Please run `/jointocreate dashboard` again.'
             );
         }
+        await registerPublicDashboard(interaction, { message });
 
         const collector = message.createMessageComponentCollector({
             componentType: ComponentType.Button,
+            filter: (buttonInteraction) => buttonInteraction.user.id === interaction.user.id,
             time: 300000
         });
 

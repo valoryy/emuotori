@@ -106,7 +106,11 @@ export default {
     category: "ticket",
 
     async execute(interaction, config, client) {
-        const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+        const subcommand = interaction.options.getSubcommand();
+        const deferred = await InteractionHelper.safeDefer(
+            interaction,
+            subcommand === "dashboard" ? {} : { flags: MessageFlags.Ephemeral },
+        );
         if (!deferred) {
             return;
         }
@@ -123,8 +127,6 @@ export default {
             });
             return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need `Manage Channels` for this, okay?☆' });
         }
-
-        const subcommand = interaction.options.getSubcommand();
 
         if (subcommand === "dashboard") {
             return ticketConfig.execute(interaction, config, client);
