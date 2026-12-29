@@ -11,19 +11,19 @@ import ticketConfig, { buildPanelEmbed, buildPanelButtonRow, isValidEmbedUrl } f
 export default {
     data: new SlashCommandBuilder()
         .setName("ticket")
-        .setDescription("Manages the server's ticket system.")
+        .setDescription('WON☆WON☆WONDERHOYY!! Set up and manage server tickets♡')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("setup")
                 .setDescription(
-                    "Sets up the ticket creation panel in a specified channel.",
+                    "Create a ticket panel in a channel, okay?☆",
                 )
                 .addChannelOption((option) =>
                     option
 .setName("panel_channel")
                         .setDescription(
-                            "The channel where the ticket panel will be sent.",
+                            "Choose where the ticket panel will appear!♡",
                         )
                         .addChannelTypes(ChannelType.GuildText)
                         .setRequired(true),
@@ -33,7 +33,7 @@ export default {
                     option
                         .setName("panel_message")
                         .setDescription(
-                            "The main message/description for the ticket panel.",
+                            "Write the message shown on your ticket panel!☆",
                         )
                         .setRequired(true),
                 )
@@ -41,7 +41,7 @@ export default {
                     option
                         .setName("button_label")
                         .setDescription(
-                            "The label for the ticket creation button (default: Create Ticket)",
+                            "Button text for opening a ticket (default: Create Ticket)",
                         )
                         .setRequired(false),
                 )
@@ -49,7 +49,7 @@ export default {
                     option
                         .setName("category")
                         .setDescription(
-                            "The category where new tickets will be created (optional).",
+                            "Category for new tickets, if you want one.",
                         )
                         .addChannelTypes(ChannelType.GuildCategory)
                         .setRequired(false),
@@ -58,7 +58,7 @@ export default {
                     option
                         .setName("closed_category")
                         .setDescription(
-                            "The category where closed tickets will be moved (optional).",
+                            "Category for closed tickets, if you want one.",
                         )
                         .addChannelTypes(ChannelType.GuildCategory)
                         .setRequired(false),
@@ -67,14 +67,14 @@ export default {
                     option
                         .setName("staff_role")
                         .setDescription(
-                            "The role that can access tickets (optional).",
+                            "Staff role that can access tickets, if any.",
                         )
                         .setRequired(false),
                 )
                 .addIntegerOption((option) =>
                     option
                         .setName("max_tickets_per_user")
-                        .setDescription("Maximum number of tickets a user can create (default: 3)")
+                        .setDescription("Max open tickets per user (default: 3) ☆")
                         .setMinValue(1)
                         .setMaxValue(10)
                         .setRequired(false),
@@ -82,13 +82,13 @@ export default {
                 .addBooleanOption((option) =>
                     option
                         .setName("dm_on_close")
-                        .setDescription("Send DM to user when their ticket is closed (default: true)")
+                        .setDescription("DM the user when their ticket closes?♡")
                         .setRequired(false),
                 )
                 .addStringOption((option) =>
                     option
                         .setName("thumbnail")
-                        .setDescription("Panel thumbnail: an image URL or {server.icon} (default: {server.icon})")
+                        .setDescription("Thumbnail URL or {server.icon} (the default) ☆")
                         .setMaxLength(500)
                         .setRequired(false),
                 ),
@@ -96,12 +96,12 @@ export default {
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("test")
-                .setDescription("Preview the ticket panel (only you can see it)"),
+                .setDescription("Preview your ticket panel (just for you)!☆"),
         )
         .addSubcommand((subcommand) =>
             subcommand
                 .setName("dashboard")
-                .setDescription("Open the interactive ticket system dashboard"),
+                .setDescription("Open Emu’s ticket settings dashboard♡"),
         ),
     category: "ticket",
 
@@ -121,7 +121,7 @@ export default {
                 guildId: interaction.guildId,
                 commandName: 'ticket'
             });
-            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need the `Manage Channels` permission for this action.' });
+            return await replyUserError(interaction, { type: ErrorTypes.PERMISSION, message: 'You need `Manage Channels` for this, okay?☆' });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -142,7 +142,7 @@ export default {
         if (subcommand === "setup") {
             const existingConfig = await getGuildConfig(client, interaction.guildId);
             if (existingConfig?.ticketPanelChannelId) {
-                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `This server already has a ticket system set up (panel in <#${existingConfig.ticketPanelChannelId}>).\n\nOnly one ticket system is supported per server. Use \`/ticket dashboard\` to edit or update the existing setup, or select **Delete System** from the dashboard to remove it and start fresh.` });
+                return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `A ticket system is already set up in <#${existingConfig.ticketPanelChannelId}>!☆ Only one can be active per server. Use \`/ticket dashboard\` to edit it, or delete it there before starting fresh.♡` });
             }
 
             const panelChannel =
@@ -159,7 +159,7 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
 
             const thumbnail = (interaction.options.getString("thumbnail") ?? "{server.icon}").trim();
             if (thumbnail && !isValidEmbedUrl(thumbnail)) {
-                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Thumbnail must be an `http://` or `https://` URL or `{server.icon}`.' });
+                return await replyUserError(interaction, { type: ErrorTypes.VALIDATION, message: 'Uwahhh!!☆ Use an `http://` or `https://` thumbnail URL, or `{server.icon}`.' });
             }
 
             const panelSettings = {
@@ -245,8 +245,8 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                 });
 
                 const logEmbed = createEmbed({
-                    title: "Ticket System Setup (Configuration Log)",
-                    description: `The ticket panel was set up in ${panelChannel} by ${interaction.user}.`,
+                    title: "Ticket System Setup ☆",
+                    description: `A ticket panel was set up in ${panelChannel} by ${interaction.user}!♡`,
                     color: getColor('warning')
                 })
                     .addFields(
@@ -302,7 +302,7 @@ const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
                     commandName: 'ticket_setup'
                 });
                 if (interaction.deferred || interaction.replied) {
-                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Could not send the ticket panel or save configuration. Check the bot\'s permissions (especially the ability to send messages in the target channel) and database connection.' }).catch(err => {
+                    await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: 'Uwahhh!!☆ I couldn’t send the ticket panel or save its settings. Check the bot’s channel permissions and database connection, then try again!♡' }).catch(err => {
                         logger.error('Failed to send error reply', {
                             error: err.message,
                             guildId: interaction.guildId

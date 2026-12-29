@@ -60,8 +60,8 @@ export async function createInitialHelpMenu(client) {
 
     const options = [
         {
-            label: "📋 All Commands",
-            description: "Browse every available command in a single list",
+            label: "📋 All Commands ☆",
+            description: "Let's browse every command together!♡",
             value: ALL_COMMANDS_ID,
         },
         ...categoryDirs.map((category) => {
@@ -69,7 +69,7 @@ export async function createInitialHelpMenu(client) {
             const icon = CATEGORY_ICONS[categoryName] || "🔍";
             return {
                 label: `${icon} ${categoryName}`,
-                description: `View commands in the ${categoryName} category`,
+                description: `Peek at the ${categoryName} commands!☆`,
                 value: category,
             };
         }),
@@ -77,26 +77,26 @@ export async function createInitialHelpMenu(client) {
 
     const botName = client?.user?.username || "emu otori";
     const embed = createEmbed({
-        title: `wonderhoy! ${botName} help!`,
-        description: 'pick what you want to set up, then explore all my sparkly commands below!',
+        title: `WON☆WON☆WONDERHOYY!! ${botName} Help♡`,
+        description: 'Uwahhh!!☆ Let’s set up your server and explore the commands together!♡',
         color: 'primary',
         thumbnail: client.user?.displayAvatarURL?.({ size: 1024 }),
         fields: [
             {
                 name: 'getting started!',
                 value: [
-                    '**1. quick setup** — run `/configwizard` to pick your prefix, mod role, and logs!',
-                    '**2. pick features** — use `/commands dashboard` to turn categories on or off!',
-                    '**3. explore!** — use the menu below to browse every command!',
+                    '**1. Set things up** — Run `/configwizard` to choose a prefix, mod role, and log channel!☆',
+                    '**2. Pick your features** — Use `/commands dashboard` to turn categories on or off.',
+                    '**3. Explore!** — Choose a category below to see its commands, okay?♡',
                 ].join('\n'),
                 inline: false,
             },
             {
                 name: 'how it works!',
                 value: [
-                    '• dashboard commands let you set stuff up super easily!',
-                    '• every server keeps its own cozy settings!',
-                    '• slash commands and prefixes both work once turned on!',
+                    '• Dashboards make setup easy-peasy!☆',
+                    '• Each server keeps its own settings♡',
+                    '• Slash commands and prefixes both work once enabled!',
                 ].join('\n'),
                 inline: false,
             },
@@ -115,17 +115,17 @@ export async function createInitialHelpMenu(client) {
 
     const bugReportButton = new ButtonBuilder()
         .setCustomId(BUG_REPORT_BUTTON_ID)
-        .setLabel("Report Bug")
+        .setLabel("Report a Bug ☆")
         .setStyle(ButtonStyle.Secondary);
 
     const supportButton = new ButtonBuilder()
-        .setLabel("Support Server")
+        .setLabel("Get Support ♡")
         .setURL("https://discord.gg/QnWNz2dKCE")
         .setStyle(ButtonStyle.Link);
 
     const selectRow = createSelectMenu(
         CATEGORY_SELECT_ID,
-        "pick a category to peek at!",
+        "Pick a category to explore!☆",
         options,
     );
 
@@ -144,7 +144,7 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName("help")
-        .setDescription("wonderhoy! see all of my commands!"),
+        .setDescription("WON☆WON☆WONDERHOYY!! Browse the bot's commands♡"),
 
     async execute(interaction, guildConfig, client) {
         
@@ -165,8 +165,8 @@ export default {
                 }
 
                 const closedEmbed = createEmbed({
-                    title: "byebye help menu!",
-                    description: "the help menu went to sleep! run /help again anytime! wonderhoy!",
+                    title: "Help menu closed ☆",
+                    description: "The help menu took a little bow! Run /help whenever you want to explore again♡",
                     color: "secondary",
                 });
 

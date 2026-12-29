@@ -21,6 +21,11 @@ const TICKET_DELETE_DELAY_MS = 3000;
 const TICKET_DELETE_DELAY_SECONDS = Math.floor(TICKET_DELETE_DELAY_MS / 1000);
 const TICKET_SERVICE = 'ticketService';
 
+function hasTicketStatusTitle(message, titles) {
+  const title = message.embeds?.[0]?.title?.replace(/\s*☆+$/, '').trim();
+  return titles.includes(title);
+}
+
 function ticketUserError(message, userMessage, type = ErrorTypes.VALIDATION, context = {}) {
   throw createError(message, type, userMessage, { service: TICKET_SERVICE, ...context });
 }
@@ -474,7 +479,7 @@ export async function claimTicket(channel, claimer) {
 
     const claimStatusMessage = messages.find(m =>
       m.embeds.length > 0 &&
-      (m.embeds[0].title === 'Ticket Claimed' || m.embeds[0].title === 'Ticket Unclaimed')
+      hasTicketStatusTitle(m, ['Ticket Claimed', 'Ticket Unclaimed'])
     );
 
     if (claimStatusMessage) {
@@ -592,7 +597,7 @@ export async function reopenTicket(channel, reopener) {
 
     const closeStatusMessage = messages.find(m =>
       m.embeds.length > 0 &&
-      m.embeds[0].title === 'Ticket Closed' &&
+      hasTicketStatusTitle(m, ['Ticket Closed']) &&
       m.components.length > 0 &&
       m.components[0].components.some(c => c.customId === 'ticket_reopen')
     );
@@ -908,7 +913,7 @@ export async function unclaimTicket(channel, unclaimer) {
     
     const claimMessage = messages.find(m => 
       m.embeds.length > 0 && 
-      (m.embeds[0].title === 'Ticket Claimed' || m.embeds[0].title === 'Ticket Unclaimed')
+      hasTicketStatusTitle(m, ['Ticket Claimed', 'Ticket Unclaimed'])
     );
     
     if (claimMessage) {

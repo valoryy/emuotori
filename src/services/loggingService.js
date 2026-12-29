@@ -275,7 +275,8 @@ export async function logEvent({
 function createLogEmbed(guild, eventType, data) {
   const color = LOG_EMBED_COLOR;
   const icon = EVENT_ICONS[eventType] || '📌';
-  const title = data.title || `${icon} ${formatEventType(eventType)}`;
+  const rawTitle = data.title || `${icon} ${formatEventType(eventType)}`;
+  const title = rawTitle.includes('☆') ? rawTitle : `${rawTitle} ☆`;
 
   const inlineFields = [];
   let description = data.description || '';

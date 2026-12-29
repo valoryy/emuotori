@@ -41,7 +41,7 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
         buttons.push(
             new ButtonBuilder()
                 .setCustomId(`ticket_cfg_repost_${guildId}`)
-                .setLabel('Repost Panel')
+                .setLabel('Repost Panel ☆')
                 .setStyle(ButtonStyle.Secondary)
                 .setEmoji('📌')
                 .setDisabled(disabled),
@@ -51,13 +51,13 @@ function buildButtonRow(guildConfig, guildId, disabled = false, panelStatus = nu
     buttons.push(
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_dm_toggle_${guildId}`)
-            .setLabel('DM on Close')
+            .setLabel('DM on Close ☆')
             .setStyle(dmEnabled ? ButtonStyle.Secondary : ButtonStyle.Secondary)
             .setEmoji(dmEnabled ? '📬' : '📭')
             .setDisabled(disabled),
         new ButtonBuilder()
             .setCustomId(`ticket_cfg_staff_role_btn_${guildId}`)
-            .setLabel('Staff Role')
+            .setLabel('Staff Role ☆')
             .setStyle(ButtonStyle.Secondary)
             .setEmoji('🛡️')
             .setDisabled(disabled),
@@ -80,8 +80,8 @@ async function persistPanelMessageId(client, guildId, guildConfig, messageId) {
     }
 }
 
-export const DEFAULT_TICKET_PANEL_MESSAGE = 'Click the button below to create a support ticket.';
-export const DEFAULT_TICKET_EMBED_TITLE = 'Support Tickets';
+export const DEFAULT_TICKET_PANEL_MESSAGE = 'Need a hand? Tap below and Emu will open a ticket for you!☆';
+export const DEFAULT_TICKET_EMBED_TITLE = 'WON☆WON☆WONDERHOYY!! Support Tickets♡';
 export const DEFAULT_TICKET_BUTTON_EMOJI = '📩';
 
 // Resolves the button emoji setting: unset keeps the default, blank means none, otherwise a
@@ -190,8 +190,8 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
         : '`No ratings yet`';
 
     return new EmbedBuilder()
-        .setTitle('🎫 Ticket System Dashboard')
-        .setDescription(`Manage ticket system settings for **${guild.name}**.\nSelect an option below to modify a setting.`)
+        .setTitle('WON☆WON☆WONDERHOYY!! Ticket Dashboard♡')
+        .setDescription(`Let’s make **${guild.name}**'s ticket system kira☆kira! Pick a setting to edit, okay?♡`)
         .setColor(getColor('info'))
         .addFields(
             { name: 'Panel Status', value: panelStatusValue, inline: false },
@@ -219,41 +219,41 @@ function buildDashboardEmbed(config, guild, panelStatus = null, ticketStats = nu
 function buildSelectMenu(guildId) {
     return new StringSelectMenuBuilder()
         .setCustomId(`ticket_config_${guildId}`)
-        .setPlaceholder('Select a setting to configure...')
+        .setPlaceholder('Choose a ticket setting, okay?☆')
         .addOptions(
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Panel Embed')
-                .setDescription('Edit title, description, thumbnail and image')
+                .setLabel('Edit Panel Embed ☆')
+                .setDescription('Give your ticket panel its own look!♡')
                 .setValue('panel_message')
                 .setEmoji('📝'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Edit Button (text and emoji)')
-                .setDescription('Change the label and emoji on the ticket button')
+                .setLabel('Edit Ticket Button ☆')
+                .setDescription('Change the ticket button text and emoji!♡')
                 .setValue('button_label')
                 .setEmoji('🏷️'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Open Tickets Category')
-                .setDescription('Category where new tickets are created')
+                .setLabel('Open Ticket Category ☆')
+                .setDescription('Choose where new tickets appear!♡')
                 .setValue('open_category')
                 .setEmoji('📁'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Change Closed Tickets Category')
-                .setDescription('Category where closed tickets are moved')
+                .setLabel('Closed Ticket Category ☆')
+                .setDescription('Choose where closed tickets move!♡')
                 .setValue('closed_category')
                 .setEmoji('📂'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Max Tickets per User')
-                .setDescription('Limit how many open tickets one user can have at once')
+                .setLabel('Max Tickets per User ☆')
+                .setDescription('Set how many tickets one user can have open at once.')
                 .setValue('max_tickets')
                 .setEmoji('🔢'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Ticket Logs Channel')
-                .setDescription('Channel to receive ticket feedback, lifecycle events, and logs')
+                .setLabel('Ticket Logs Channel ☆')
+                .setDescription('Choose where ticket updates and feedback go!♡')
                 .setValue('logs_channel')
                 .setEmoji('🎫'),
             new StringSelectMenuOptionBuilder()
-                .setLabel('Set Transcript Channel')
-                .setDescription('Channel to receive auto-generated transcripts on deletion')
+                .setLabel('Transcript Channel ☆')
+                .setDescription('Choose where deleted-ticket transcripts go!♡')
                 .setValue('transcript_channel')
                 .setEmoji('📜'),
         );
@@ -529,7 +529,7 @@ async function handleStaffRole(selectInteraction, rootInteraction, guildConfig, 
 
     const roleSelect = new RoleSelectMenuBuilder()
         .setCustomId('ticket_cfg_staff_role')
-        .setPlaceholder('Select the staff role...')
+        .setPlaceholder('Choose the staff role, okay?☆')
         .setMaxValues(1);
 
     const row = new ActionRowBuilder().addComponents(roleSelect);
@@ -537,7 +537,7 @@ async function handleStaffRole(selectInteraction, rootInteraction, guildConfig, 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🛡️ Change Staff Role')
+                .setTitle('Change Staff Role ☆')
                 .setDescription(
                     `**Current:** ${guildConfig.ticketStaffRoleId ? `<@&${guildConfig.ticketStaffRoleId}>` : '`Not set`'}\n\nSelect the role that should have staff access to manage tickets.`,
                 )
@@ -585,14 +585,14 @@ async function handleOpenCategory(selectInteraction, rootInteraction, guildConfi
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_open_cat')
-        .setPlaceholder('Select a category...')
+        .setPlaceholder('Pick a category, okay?☆')
         .addChannelTypes(ChannelType.GuildCategory)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📁 Change Open Tickets Category')
+                .setTitle('Open Ticket Category ☆')
                 .setDescription(
                     `**Current:** ${guildConfig.ticketCategoryId ? `<#${guildConfig.ticketCategoryId}>` : '`Not set`'}\n\nSelect the category where new tickets will be created.`,
                 )
@@ -645,14 +645,14 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_closed_cat')
-        .setPlaceholder('Select a category...')
+        .setPlaceholder('Pick a category, okay?☆')
         .addChannelTypes(ChannelType.GuildCategory)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📂 Change Closed Tickets Category')
+                .setTitle('Closed Ticket Category ☆')
                 .setDescription(
                     `**Current:** ${guildConfig.ticketClosedCategoryId ? `<#${guildConfig.ticketClosedCategoryId}>` : '`Not set`'}\n\nSelect the category where closed tickets will be moved.`,
                 )
@@ -703,7 +703,7 @@ async function handleClosedCategory(selectInteraction, rootInteraction, guildCon
 async function handleMaxTickets(selectInteraction, rootInteraction, guildConfig, guildId, client) {
     const modal = new ModalBuilder()
         .setCustomId('ticket_cfg_max_tickets')
-        .setTitle('Set Max Tickets per User')
+        .setTitle('Set Max Tickets per User ☆')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
@@ -782,15 +782,15 @@ async function handleLogsChannel(selectInteraction, rootInteraction, guildConfig
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_logs_channel')
-        .setPlaceholder('Select a channel...')
+        .setPlaceholder('Choose a channel, okay?☆')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('🎫 Select Ticket Logs Channel')
-                .setDescription('Choose where ticket feedback, lifecycle events (open, close, claim, etc.), and other logs will be sent.')
+                .setTitle('Choose Ticket Logs Channel ☆')
+                .setDescription('Pick where ticket updates, feedback, and logs should go!♡')
                 .setColor(getColor('info')),
         ],
         components: [new ActionRowBuilder().addComponents(channelSelect)],
@@ -834,15 +834,15 @@ async function handleTranscriptChannel(selectInteraction, rootInteraction, guild
 
     const channelSelect = new ChannelSelectMenuBuilder()
         .setCustomId('ticket_cfg_transcript_channel')
-        .setPlaceholder('Select a channel...')
+        .setPlaceholder('Choose a channel, okay?☆')
         .addChannelTypes(ChannelType.GuildText)
         .setMaxValues(1);
 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('📜 Select Transcript Channel')
-                .setDescription('Choose where auto-generated transcripts will be sent when tickets are deleted.')
+                .setTitle('Choose Transcript Channel ☆')
+                .setDescription('Pick where ticket transcripts should be sent when tickets are deleted!♡')
                 .setColor(getColor('info'))
         ],
         components: [new ActionRowBuilder().addComponents(channelSelect)],
@@ -894,8 +894,8 @@ async function handleCheckUser(selectInteraction, rootInteraction, guildConfig, 
     await selectInteraction.followUp({
         embeds: [
             new EmbedBuilder()
-                .setTitle('Check User Tickets')
-                .setDescription('Select a user to view their current open ticket count.')
+                .setTitle('Check User Tickets ☆')
+                .setDescription('Choose a user to see how many tickets they have open!♡')
                 .setColor(getColor('info')),
         ],
         components: [row],
@@ -979,12 +979,12 @@ async function handleRepostPanel(btnInteraction, rootInteraction, guildConfig, g
 async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, guildId, client) {
     const deleteModal = new ModalBuilder()
         .setCustomId('ticket_delete_confirm_modal')
-        .setTitle('Delete Ticket System')
+        .setTitle('Uwahhh!!☆ Delete Ticket System?')
         .addComponents(
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()
                     .setCustomId('delete_confirmation')
-                    .setLabel('Type "DELETE" to confirm')
+                    .setLabel('Type "DELETE" to confirm ♡')
                     .setStyle(TextInputStyle.Short)
                     .setPlaceholder('DELETE')
                     .setMaxLength(6)
@@ -1082,8 +1082,8 @@ async function handleDeleteSystem(btnInteraction, rootInteraction, guildConfig, 
     await InteractionHelper.safeEditReply(rootInteraction, {
         embeds: [
             new EmbedBuilder()
-                .setTitle('Ticket System Deleted')
-                .setDescription('The ticket system configuration has been cleared.')
+                .setTitle('Ticket System Deleted ☆')
+                .setDescription('The ticket system settings have been cleared!♡')
                 .setColor(getColor('error'))
                 .setTimestamp(),
         ],

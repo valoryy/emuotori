@@ -21,6 +21,27 @@ function sanitizeEmbedText(text = '') {
     .trim();
 }
 
+function addKiraTitleMarker(title) {
+  const text = String(title || '').trim();
+  if (!text) {
+    return '';
+  }
+  if (text.includes('☆')) {
+    return text.slice(0, 256);
+  }
+
+  return `${text.slice(0, 255).trimEnd()} ☆`;
+}
+
+function addKiraSignoff(text) {
+  const value = String(text || '').trim();
+  if (!value || value.endsWith('♡')) {
+    return value;
+  }
+
+  return `${value} ♡`;
+}
+
 function sanitizeEmbedField(field) {
   if (!field || typeof field !== 'object') {
     return field;
@@ -38,7 +59,7 @@ const originalSetAuthor = EmbedBuilder.prototype.setAuthor;
 const originalAddFields = EmbedBuilder.prototype.addFields;
 
 EmbedBuilder.prototype.setTitle = function setSanitizedTitle(title) {
-  return originalSetTitle.call(this, sanitizeEmbedText(title));
+  return originalSetTitle.call(this, addKiraTitleMarker(sanitizeEmbedText(title)));
 };
 
 EmbedBuilder.prototype.setAuthor = function setSanitizedAuthor(author) {
@@ -126,7 +147,7 @@ export function createEmbed({
   const embed = new EmbedBuilder();
 
   if (title && typeof title === 'string' && title.length > 0) {
-    embed.setTitle(title.substring(0, 256));
+    embed.setTitle(addKiraTitleMarker(title).substring(0, 256));
   }
 
   if (description && typeof description === 'string' && description.length > 0) {
@@ -227,23 +248,23 @@ export function createEmbed({
 }
 
 const NOTIFICATION_DEFAULT_TITLES = {
-  success: 'yay! all done!',
-  error: 'nuu! oopsies!',
-  info: 'wonderhoy! info!',
-  warning: 'uh oh! heads up!',
-  primary: 'wonderhoy!',
+  success: 'Yay! All done!☆',
+  error: 'Uwahhh!!☆ Oopsies!',
+  info: 'Wonderhoy! A little note☆',
+  warning: 'Uh oh! Heads up!☆',
+  primary: 'Wonderhoy!☆',
 };
 
 export const USER_ERROR_TITLES = {
-  validation: 'oopsies! invalid input!',
-  permission: 'nuu! no permission!',
-  configuration: 'uh oh! setup needed!',
-  database: 'nuu! database hiccup!',
-  network: 'waaa! connection oopsie!',
-  discord_api: 'uh oh! discord said no!',
-  user_input: 'hmm! check that input!',
-  rate_limit: 'whoa! slow down!',
-  unknown: 'something went wrong! nuu...',
+  validation: 'Uwahhh!!☆ Invalid Input',
+  permission: 'Uwahhh!!☆ Permission Denied',
+  configuration: 'Uwahhh!!☆ Configuration Error',
+  database: 'Uwahhh!!☆ Database Error',
+  network: 'Uwahhh!!☆ Network Error',
+  discord_api: 'Uwahhh!!☆ Discord API Error',
+  user_input: 'Uwahhh!!☆ Input Error',
+  rate_limit: 'Ehehe, Too Fast!☆',
+  unknown: 'Uwahhh!!☆ Something Went Wrong',
 };
 
 const USER_ERROR_COLORS = {
@@ -263,8 +284,8 @@ export function buildUserErrorEmbed(errorType, description = '', options = {}) {
   const body = description ? String(description).trim() : undefined;
 
   return createEmbed({
-    title,
-    description: body,
+    title: addKiraTitleMarker(title),
+    description: addKiraSignoff(body),
     color,
   });
 }
@@ -284,8 +305,8 @@ function buildNotificationEmbed(title, body = '', color = 'primary') {
   }
 
   return createEmbed({
-    title: titleText || defaultTitle,
-    description: bodyText || undefined,
+    title: addKiraTitleMarker(titleText || defaultTitle),
+    description: addKiraSignoff(bodyText) || undefined,
     color,
   });
 }

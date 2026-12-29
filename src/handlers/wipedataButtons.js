@@ -145,7 +145,7 @@ const wipedataCancelHandler = {
         embeds: [
           createEmbed({
             title: '❌ phew! data wipe cancelled!',
-            description: 'phew! all your sparkly data is safe and sound!',
+            description: 'Phew! All your kira☆kira data is safe and sound!♡',
             color: 'info'
           })
         ],

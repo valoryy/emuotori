@@ -344,10 +344,10 @@ export async function checkBirthdays(client) {
         
         await channel.send({
           embeds: [{
-            title: 'wonderhoy! happy birthday!',
-            description: `happy happy birthday to ${mentionList}! hope your day is super sparkly and full of smiles!`,
+            title: 'WON☆WON☆WONDERHOYY!! Happy birthday!♡',
+            description: `Happy happy birthday to ${mentionList}! Hope your day is super kira☆kira and full of smiles!♡`,
             color: 0xFF66BB,
-            footer: { text: 'emu otori ~ wonderhoy!' },
+            footer: { text: 'Emu Otori ~ WON☆WON☆WONDERHOYY!!' },
             timestamp: new Date()
           }]
         });

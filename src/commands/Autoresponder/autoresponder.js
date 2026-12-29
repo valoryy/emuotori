@@ -29,7 +29,7 @@ export default {
         .addSubcommand((sub) =>
             sub
                 .setName('add')
-                .setDescription('add a brand new sparkly autoresponder!')
+                .setDescription('Add a brand new kira☆kira autoresponder!♡')
                 .addStringOption((opt) =>
                     opt
                         .setName('trigger')
@@ -306,7 +306,7 @@ export default {
 
                 return InteractionHelper.safeEditReply(interaction, {
                     embeds: [successEmbed(
-                        'sparkle! autoresponder updated!',
+                        'Kira☆kira! Autoresponder updated!♡',
                         [
                             `**ID:** \`#${updated.id}\``,
                             `**Trigger:** \`${updated.trigger}\``,
