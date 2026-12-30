@@ -1,6 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { shopItems, getItemById } from '../../config/shop/items.js';
-import { getEconomyData, setEconomyData, formatPyon } from '../../utils/economy.js';
+import { getEconomyData, setEconomyData, formatPyon, PYON_EMOJI } from '../../utils/economy.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
 
@@ -15,7 +15,7 @@ export default {
                 .setRequired(true)
                 .addChoices(
                     ...shopItems.map(item => ({
-                        name: `${item.emoji} ${item.name} (${item.price} pyon pyons)`,
+                        name: `${item.emoji} ${item.name} (${PYON_EMOJI} ${item.price} pyon pyons)`,
                         value: item.id,
                     }))
                 )
@@ -78,7 +78,7 @@ export default {
             .setDescription(`Emu wrapped your ${item.emoji} **${item.name}** for you! pyon pyon☆\n> ${item.description}`)
             .addFields(
                 { name: 'you own', value: `${item.emoji} × ${owned}`, inline: true },
-                { name: 'pyon pyons left', value: `${formatPyon(data.wallet)} ✨`, inline: true }
+                { name: 'pyon pyons left', value: `${formatPyon(data.wallet)} ☆`, inline: true }
             );
 
         await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
