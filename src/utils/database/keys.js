@@ -60,6 +60,10 @@ export function getUserLevelPrefix(guildId) {
     return `guild:${guildId}:leveling:users:`;
 }
 
+export function getUserProfileCardKey(guildId, userId) {
+    return `temp:guild:${guildId}:leveling:profile:${userId}`;
+}
+
 export function getApplicationRolesKey(guildId) {
     return `guild:${guildId}:applications:roles`;
 }

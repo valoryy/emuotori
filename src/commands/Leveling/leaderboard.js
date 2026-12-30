@@ -1,9 +1,10 @@
-import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, MessageFlags, AttachmentBuilder } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
 import { getLeaderboard, getLevelingConfig, getXpForLevel } from '../../services/leveling/leveling.js';
-
+import { renderLeaderboardImage } from '../../services/leveling/cardRenderer.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
   data: new SlashCommandBuilder()
     .setName('leaderboard')
@@ -38,6 +39,42 @@ export default {
       );
     }
 
+    try {
+      const entries = await Promise.all(
+        leaderboard.map(async (user) => {
+          const member = await interaction.guild.members.fetch(user.userId).catch(() => null);
+          const displayName = member?.displayName || member?.user?.username || user.username || 'Unknown';
+          const avatarUrl = member?.user?.displayAvatarURL({ extension: 'png', size: 128 })
+            || interaction.client.users.defaultAvatarURL;
+
+          let xpNeeded;
+          try {
+            xpNeeded = getXpForLevel(user.level + 1);
+          } catch {
+            xpNeeded = 0;
+          }
+
+          return {
+            displayName,
+            avatarUrl,
+            level: user.level,
+            xp: user.xp,
+            xpNeeded,
+          };
+        })
+      );
+
+      const image = await renderLeaderboardImage(entries, interaction.guild.name);
+      const attachment = new AttachmentBuilder(image, { name: 'leaderboard.png' });
+
+      await InteractionHelper.safeEditReply(interaction, { files: [attachment] });
+      logger.debug(`Leaderboard image displayed for guild ${interaction.guildId}`);
+      return;
+    } catch (error) {
+      logger.warn(`Leaderboard image render failed, using text fallback: ${error.message}`);
+    }
+
+    // Fallback: text embed if the image could not be rendered
     const embed = new EmbedBuilder()
       .setTitle('Level Leaderboard')
       .setColor('#FF66BB')

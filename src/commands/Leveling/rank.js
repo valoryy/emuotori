@@ -1,9 +1,11 @@
-import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, MessageFlags, AttachmentBuilder } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
-import { getUserLevelData, getLevelingConfig, getXpForLevel } from '../../services/leveling/leveling.js';
-
+import { getUserLevelData, getLevelingConfig, getXpForLevel, getLeaderboard } from '../../services/leveling/leveling.js';
+import { getProfileCardSettings } from '../../services/leveling/profileCardService.js';
+import { renderProfileCard } from '../../services/leveling/cardRenderer.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
   data: new SlashCommandBuilder()
     .setName('rank')
@@ -56,6 +58,39 @@ export default {
 
     const xpNeeded = getXpForLevel(safeUserData.level + 1);
     const progress = xpNeeded > 0 ? Math.floor((safeUserData.xp / xpNeeded) * 100) : 0;
+
+    // Rank is the position on the server leaderboard (0 when unranked).
+    let rank = 0;
+    try {
+      const leaderboard = await getLeaderboard(client, interaction.guildId, 100);
+      const index = leaderboard.findIndex((entry) => entry.userId === targetUser.id);
+      if (index >= 0) rank = index + 1;
+    } catch (error) {
+      logger.debug(`Could not compute rank for user ${targetUser.id}: ${error.message}`);
+    }
+
+    try {
+      const settings = await getProfileCardSettings(client, interaction.guildId, targetUser.id);
+      const image = await renderProfileCard({
+        displayName: member.displayName || targetUser.username,
+        avatarUrl: targetUser.displayAvatarURL({ extension: 'png', size: 256 }),
+        bannerUrl: settings.bannerUrl,
+        level: safeUserData.level,
+        rank,
+        xp: safeUserData.xp,
+        xpNeeded,
+        barColor: settings.barColor,
+      });
+      const attachment = new AttachmentBuilder(image, { name: 'profilecard.png' });
+
+      await InteractionHelper.safeEditReply(interaction, { files: [attachment] });
+      logger.debug(`Rank card checked for user ${targetUser.id} in guild ${interaction.guildId}`);
+      return;
+    } catch (error) {
+      logger.warn(`Profile card render failed, using text fallback: ${error.message}`);
+    }
+
+    // Fallback: text embed if the image could not be rendered
     const progressBar = createProgressBar(progress, 20);
 
     const embed = new EmbedBuilder()
