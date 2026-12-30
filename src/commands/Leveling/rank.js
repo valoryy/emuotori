@@ -1,7 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags, AttachmentBuilder } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
-import { getUserLevelData, getLevelingConfig, getXpForLevel, getLeaderboard } from '../../services/leveling/leveling.js';
+import { getUserLevelData, getLevelingConfig, getXpNeededForNextLevel, getLeaderboard } from '../../services/leveling/leveling.js';
 import { getProfileCardSettings } from '../../services/leveling/profileCardService.js';
 import { renderProfileCard } from '../../services/leveling/cardRenderer.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
@@ -56,7 +56,7 @@ export default {
       totalXp: userData?.totalXp ?? 0
     };
 
-    const xpNeeded = getXpForLevel(safeUserData.level + 1);
+    const xpNeeded = getXpNeededForNextLevel(safeUserData.level);
     const progress = xpNeeded > 0 ? Math.floor((safeUserData.xp / xpNeeded) * 100) : 0;
 
     // Rank is the position on the server leaderboard (0 when unranked).

@@ -2,7 +2,7 @@ import { SlashCommandBuilder, AttachmentBuilder } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { ErrorTypes, replyUserError } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { getUserLevelData, getLevelingConfig, getXpForLevel, getLeaderboard } from '../../services/leveling/leveling.js';
+import { getUserLevelData, getLevelingConfig, getXpNeededForNextLevel, getLeaderboard } from '../../services/leveling/leveling.js';
 import {
   getProfileCardSettings,
   saveProfileCardSettings,
@@ -152,7 +152,7 @@ export default {
     const userData = await getUserLevelData(client, guildId, userId);
     const level = userData?.level ?? 0;
     const xp = userData?.xp ?? 0;
-    const xpNeeded = getXpForLevel(level + 1);
+    const xpNeeded = getXpNeededForNextLevel(level);
 
     let rank = 0;
     try {
