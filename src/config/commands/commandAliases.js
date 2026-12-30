@@ -24,6 +24,9 @@ export const commandAliases = {
     'leaderboard': 'leaderboard',
     'lb': 'leaderboard',
     'top': 'leaderboard',
+    'profilecard': 'profilecard',
+    'pc': 'profilecard',
+    'card': 'profilecard',
 
     'ar': 'autoresponder',
     'autorespond': 'autoresponder',
