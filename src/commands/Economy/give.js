@@ -87,10 +87,10 @@ export default {
         const embed = new EmbedBuilder()
             .setColor('#FF66BB')
             .setTitle('✨ pyon pyon delivery! ✨')
-            .setDescription(`> ${senderName} gave **${formatPyon(amount)}** to ${receiverName}! pyon pyon☆`)
+            .setDescription(`> ${senderName} gave **${formatPyon(amount)}** to ${receiverName}! ☆`)
             .addFields({
                 name: 'your pyon pyons now',
-                value: `${formatPyon(senderData.wallet)} ✨`,
+                value: `${formatPyon(senderData.wallet)} ☆`,
                 inline: true,
             });
 

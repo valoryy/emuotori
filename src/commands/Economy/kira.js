@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, MessageFlags } from 'discord.js';
-import { getEconomyData, setEconomyData, formatPyon, formatCooldown } from '../../utils/economy.js';
+import { getEconomyData, setEconomyData, formatPyon, formatCooldown, PYON_EMOJI } from '../../utils/economy.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
 
@@ -75,7 +75,7 @@ export default {
 
         const startEmbed = buildEmbed(
             'kira☆kira star catch!!',
-            `${displayName}, get your basket ready!! 🧺\n⭐ Stars will fall on the grid, one at a time.\nClick the ⭐ button fast to catch it!\nCatch a star = **${PYON_PER_STAR} pyon pyons**!`
+            `${displayName}, get your basket ready!! 🧺\n⭐ Stars will fall on the grid, one at a time.\nClick the ⭐ button fast to catch it!\nCatch a star = **${PYON_EMOJI} ${PYON_PER_STAR} pyon pyons**!`
         );
 
         let running = true;
@@ -219,7 +219,7 @@ export default {
             .setFooter({ text: 'come back later for another star catch!♡' });
 
         if (saved) {
-            resultEmbed.addFields({ name: 'your pyon pyons now', value: `${formatPyon(freshData.wallet)} ✨`, inline: true });
+            resultEmbed.addFields({ name: 'your pyon pyons now', value: `${formatPyon(freshData.wallet)} ☆`, inline: true });
         }
 
         try {

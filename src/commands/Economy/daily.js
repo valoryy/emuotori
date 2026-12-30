@@ -83,12 +83,12 @@ export default {
             .setTitle(isJackpot ? '🌟 WONDERHOY!! 1000 PYON PYONS!! 🌟' : '✨ wonder gift opened! ✨')
             .setDescription(
                 isJackpot
-                    ? `${displayName} opened the Wonder Gift and got **${formatPyon(earned)}**!! 🌟🌟\nYou are SO lucky today!! Emu is super duper happy for you!! pyon pyon☆`
-                    : `${displayName} opened the Wonder Gift and got **${formatPyon(earned)}**! pyon pyon☆`
+                    ? `${displayName} opened the Wonder Gift and got **${formatPyon(earned)}**!! 🌟🌟\nYou are SO lucky today!! Emu is super duper happy for you!!`
+                    : `${displayName} opened the Wonder Gift and got **${formatPyon(earned)}**! ☆`
             )
             .addFields({
                 name: 'your pyon pyons now',
-                value: `${formatPyon(data.wallet)} ✨`,
+                value: `${formatPyon(data.wallet)} ☆`,
                 inline: true,
             })
             .setFooter({ text: 'come back tomorrow for another Wonder Gift!♡' });

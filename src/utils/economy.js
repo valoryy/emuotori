@@ -4,6 +4,7 @@ import { getPyonKey } from './database/keys.js';
 import { logger } from './logger.js';
 
 export const PYON_NAME = 'pyon pyons';
+export const PYON_EMOJI = '🍭🐰';
 
 function defaultData() {
     return {
@@ -38,7 +39,7 @@ function sanitizeData(raw) {
 }
 
 export function formatPyon(amount) {
-    return `${sanitizeAmount(amount).toLocaleString('en-US')} ${PYON_NAME}`;
+    return `${PYON_EMOJI} ${sanitizeAmount(amount).toLocaleString('en-US')} ${PYON_NAME}`;
 }
 
 export function formatCooldown(ms) {
