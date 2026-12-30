@@ -9,7 +9,7 @@ import { getUserLevelKey } from '../../utils/database/keys.js';
 
 const BASE_XP = 100;
 const XP_MULTIPLIER = 1.5;
-const MAX_LEVEL = 1000;
+export const MAX_LEVEL = 1000;
 const MIN_LEVEL = 0;
 
 export function getXpForLevel(level) {
@@ -21,6 +21,15 @@ export function getXpForLevel(level) {
     );
   }
   return 5 * Math.pow(level, 2) + 50 * level + 50;
+}
+
+// Safe XP target for the next level. Never throws for max level or bad data.
+export function getXpNeededForNextLevel(level) {
+  const numeric = Number(level);
+  const safeLevel = Number.isFinite(numeric)
+    ? Math.max(0, Math.min(Math.floor(numeric), MAX_LEVEL))
+    : 0;
+  return getXpForLevel(Math.min(safeLevel + 1, MAX_LEVEL));
 }
 
 export function getLevelFromXp(xp) {
@@ -203,12 +212,19 @@ export async function getUserLevelData(client, guildId, userId) {
       };
     }
     
+    const rawLevel = Number(data.level);
+    const safeLevel = Number.isFinite(rawLevel)
+      ? Math.max(0, Math.min(Math.floor(rawLevel), MAX_LEVEL))
+      : 0;
+    const rawXp = Number(data.xp);
+    const rawTotalXp = Number(data.totalXp);
+
     return {
-      xp: Math.max(0, data.xp || 0),
-      level: Math.max(0, Math.min(data.level || 0, MAX_LEVEL)),
-      totalXp: Math.max(0, data.totalXp || 0),
-      lastMessage: data.lastMessage || 0,
-      rank: data.rank || 0
+      xp: Number.isFinite(rawXp) ? Math.max(0, rawXp) : 0,
+      level: safeLevel,
+      totalXp: Number.isFinite(rawTotalXp) ? Math.max(0, rawTotalXp) : 0,
+      lastMessage: Number(data.lastMessage) || 0,
+      rank: Number(data.rank) || 0
     };
   } catch (error) {
     logger.error(`Error getting user level data for ${userId}:`, error);

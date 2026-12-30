@@ -1,7 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags, AttachmentBuilder } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import { TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
-import { getLeaderboard, getLevelingConfig, getXpForLevel } from '../../services/leveling/leveling.js';
+import { getLeaderboard, getLevelingConfig, getXpNeededForNextLevel } from '../../services/leveling/leveling.js';
 import { renderLeaderboardImage } from '../../services/leveling/cardRenderer.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
@@ -47,12 +47,7 @@ export default {
           const avatarUrl = member?.user?.displayAvatarURL({ extension: 'png', size: 128 })
             || interaction.client.users.defaultAvatarURL;
 
-          let xpNeeded;
-          try {
-            xpNeeded = getXpForLevel(user.level + 1);
-          } catch {
-            xpNeeded = 0;
-          }
+          const xpNeeded = getXpNeededForNextLevel(user.level);
 
           return {
             displayName,
@@ -86,7 +81,7 @@ export default {
         try {
           const member = await interaction.guild.members.fetch(user.userId).catch(() => null);
           const userMention = member?.user.toString() || `<@${user.userId}>`;
-          const xpForNextLevel = getXpForLevel(user.level + 1);
+          const xpForNextLevel = getXpNeededForNextLevel(user.level);
 
           let rankPrefix = `${index + 1}.`;
           if (index === 0) rankPrefix = '🥇';
