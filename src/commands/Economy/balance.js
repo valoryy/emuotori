@@ -34,8 +34,8 @@ export default {
         const displayName = targetUser.displayName || targetUser.username;
 
         const content = targetUser.id === interaction.user.id
-            ? `✨ 𓂃 Emu checks your pockets... 𓂃 ✨\n> ${displayName} has **${formatPyon(data.wallet)}**! pyon pyon☆`
-            : `✨ 𓂃 Emu peeks at ${displayName}'s pockets... 𓂃 ✨\n> ${displayName} has **${formatPyon(data.wallet)}**! wonderhoy☆`;
+            ? `✨ 𓂃 Emu checks your pockets... 𓂃 ✨\n> ${displayName} has **${formatPyon(data.wallet)}**! ✨`
+            : `✨ 𓂃 Emu peeks at ${displayName}'s pockets... 𓂃 ✨\n> ${displayName} has **${formatPyon(data.wallet)}**! ✨`;
 
         await InteractionHelper.safeEditReply(interaction, { content });
     },
