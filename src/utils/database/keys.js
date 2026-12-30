@@ -40,6 +40,15 @@ export function getEconomyPrefix(guildId) {
     return `guild:${guildId}:economy:`;
 }
 
+// Shared pyon pyon economy (one balance for a user across all servers).
+export function getPyonKey(userId) {
+    return `pyon:${userId}`;
+}
+
+export function getPyonPrefix() {
+    return 'pyon:';
+}
+
 export function getAFKKey(guildId, userId) {
     return `guild:${guildId}:afk:${userId}`;
 }

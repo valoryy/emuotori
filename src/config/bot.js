@@ -161,11 +161,11 @@ export const botConfig = {
   economy: {
     currency: {
       // Currency display name.
-      name: "coins",
+      name: "pyon pyon",
       // Plural display name.
-      namePlural: "coins",
+      namePlural: "pyon pyons",
       // Currency symbol shown in balances.
-      symbol: "$",
+      symbol: "✨",
     },
 
     // Starting balance for new users.
@@ -449,7 +449,7 @@ export const botConfig = {
   features: {
     // Core systems.
     autoresponder: true,
-    economy: false,
+    economy: true,
     leveling: true,
     moderation: true,
     logging: true,
